@@ -1,0 +1,116 @@
+> **Statut : repères en vigueur.** Les choix du lab, chacun avec sa date et
+> sa raison. On les suit tant qu'ils servent, et leur raison dit quand l'un
+> d'eux ne tient plus. Ceux marqués **choix d'essai** attendent la relecture
+> de chercheurs de référence : ils sont faits pour être critiqués.
+> L'architecture proposée, elle, est dans
+> `dev/plans/2026-12-04_architecture.md`, tant qu'elle n'est pas tranchée.
+
+# Repères de card-api-lab
+
+## Le lab est à côté de card-api, et n'y touche pas (2026-12-04)
+
+Demandé par Lou : card-api est en 1.0.0, sa forme est précieuse, et
+l'exploration ne doit ni le casser ni l'alourdir. Le lab vit donc dans
+son propre dossier, avec son propre dépôt git. card-api ne reçoit qu'un
+renvoi d'une ligne dans sa feuille de route.
+
+Ce que le lab relève comme manquant à un autre projet (card-api, card,
+stase, safran-fairy) part en message dans le `dev/messages/` de ce projet,
+avec les faits, leur source et des pistes, sans rien corriger d'ici.
+
+## Ne pas compenser ici ce qui revient à stase ou à card (2026-12-04)
+
+Demandé par Lou. Exemple : l'extraction de stase ne réunit pas plusieurs
+colonnes d'identifiant, ce que faisait EXstat en R. Le lab ne fabrique pas
+d'identifiant composé pour contourner. Il le signale à stase (message du
+2026-12-04) et mesure en attendant avec ce qui existe : une station à la
+fois, le membre comme seul identifiant. Un contournement ici
+deviendrait une seconde implémentation, et les deux divergeraient.
+
+## FYRE est réécrit une fois, un fichier Parquet par station (2026-12-04)
+
+La donnée est figée (version 1, 1871-2012). La raison n'est **pas la
+vitesse** : le NetCDF publié range déjà les blocs d'une station côte à
+côte, et une station s'y lit en 19 ms contre 13 ms en Parquet
+(`dev/plans/2026-12-04_fyre.md`, section 2). Les raisons sont :
+
+- l'uniformité avec le cache de card-api (Parquet, une copie par
+  station) et avec SIM2 agrégé, pour un seul lecteur
+- aucune dépendance nouvelle pour le service (pyarrow y est déjà, h5py
+  non), et des fichiers indépendants, lus sans le verrou global de HDF5
+- la place : 2,73 Go au lieu de 3,7.
+
+Le fichier garde les valeurs exactes de la source (float32, mm/jour),
+vérifiées égales au NetCDF, NaN compris. Ce repère tombe si le calcul à
+la demande se révèle inutile (tout précalculé) : le service ne lirait
+alors plus que des séries.
+
+## Les mm/jour de FYRE deviennent des m³/s avec la surface de FYRE (2026-12-04)
+
+Q = q × surface / 86,4. La surface est celle du fichier FYRE (`area`),
+parce que ses mm/jour s'y rapportent. Celle de Hub'Eau ou d'Explore2 peut
+différer, parfois beaucoup (`tables/fyre_codes.csv`, colonne
+`area_ratio`). La prendre ferait changer les débits sans que la source ait
+changé.
+
+## Un ensemble se calcule membre par membre, puis se résume (2026-12-04, choix d'essai)
+
+Pour FYRE (25 membres) comme, plus tard, pour les chaînes d'Explore2 :
+chaque fiche se calcule sur chaque membre, et l'ensemble se résume
+**après** le calcul, jamais avant. Les raisons :
+
+- **Les indicateurs ne sont pas linéaires.** Le VCN10, le QMNA ou le QJXA
+  d'une moyenne d'ensemble ne sont pas la moyenne des VCN10. La moyenne
+  d'ensemble est plus lisse que chacun des membres : elle sous-estime les
+  extrêmes et la variabilité d'une année à l'autre, ce que mesurent
+  justement les fiches d'étiage et de crue.
+- **Les membres portent l'incertitude.** Dans FYRE, ils représentent
+  l'incertitude du forçage climatique (les 25 membres de FYRE Climate) et
+  celle des mesures de débit (Devers et al., HESS, 2024). Les fondre avant
+  le calcul ferait disparaître ce que l'ensemble a coûté à produire.
+- **C'est la pratique d'Explore2.** Les indicateurs y sont publiés par
+  chaîne de simulation (la collection Explore2 sur Recherche Data Gouv).
+  MEANDRE résume après coup : pour un narratif, la médiane, date par date,
+  des séries de changement de ses modèles hydrologiques
+  (`MEANDRE/app.py`, ligne 263).
+
+Le résumé proposé, à discuter : la médiane des membres, l'intervalle de
+5 à 95 % entre membres, et pour une tendance, la part des membres dont la
+tendance est significative dans chaque sens. Ce repère tombe si les
+chercheurs consultés préfèrent un autre résumé, ou une sélection de
+membres.
+
+## SIM2 agrégé : moyenne pondérée par la surface, sur la partie couverte (2026-12-04, choix d'essai)
+
+Le poids d'une maille dans un bassin est la surface de leur intersection,
+rapportée à la surface du bassin couverte par le domaine SAFRAN. La partie
+hors du domaine (étranger, mer) est mesurée et publiée (`coverage`), pas
+extrapolée : trois bassins seulement sont couverts à moins de 99 %.
+
+Les mailles sont celles de la grille de référence de safran-fairy, et non
+d'un shapefile, parce que son `dev/decisions.md` en fait l'autorité. Les
+contours sont reprojetés en Lambert II étendu, le système de la grille,
+pour que les mailles restent des carrés exacts.
+
+Ce repère tombe si les modèles d'Explore2 agrégeaient autrement et qu'on
+veut retrouver leurs forçages.
+
+## SIM2 agrégé se refait en entier à chaque republication (2026-12-04)
+
+Mesuré sur le poste : 40 s pour tout, 3 s pour les quatre dernières
+années, celles que Météo-France révise. Le gain de la mise à jour partielle
+ne paie pas sa complexité (deux chemins, un raccord à vérifier). Ce repère
+tombe si le tout dépasse quelques minutes sur la VM.
+
+## Les codes FYRE : la table d'Explore2 d'abord, aucun choix à la place d'un hydrologue (2026-12-04)
+
+`scripts/fyre_codes.py` résout un code Hydro2 de FYRE par la table
+d'Explore2 (doi:10.57745/UTKWR5), une correspondance établie à la main,
+puis par le référentiel des sites de Hub'Eau. Un site à plusieurs stations
+n'est pas tranché : choisir serait un arbitrage hydrologique, la règle
+même de card-api pour les sites ambigus (`hubeau.SiteAmbigu`).
+
+La surface sert de contrôle, pas encore de règle : 23 correspondances sur
+617 s'écartent de plus de 10 %, et certaines désignent sans doute un autre
+bassin. Avant qu'une fiche compare FYRE à Hub'Eau, ces cas doivent être
+relus.

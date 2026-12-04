@@ -1,0 +1,10 @@
+# Lab environment. card and stase come from the sibling folders, editable
+# (Makefile, target venv), so a measurement always runs on the code at hand.
+numpy
+pandas
+pyarrow
+h5py
+shapely
+pyproj
+pyshp
+scipy
