@@ -12,26 +12,26 @@ ressources tant qu'il n'a rien de mûr à proposer.
 ## 1. Planifier : la forme d'ensemble
 
 Plan : `dev/plans/2026-12-04_architecture.md`. Fait le 2026-12-04 :
-l'état des lieux du couplage de card-api à Hub'Eau, les deux premiers
-prototypes mesurés, une forme proposée (des producteurs à part, un magasin
-commun, une notion de source dans card-api). Reste :
+l'état des lieux du couplage de card-api à Hub'Eau, les deux prototypes
+mesurés, une forme proposée (des producteurs à part, un magasin commun,
+une notion de source dans card-api), et ce magasin éprouvé de bout en bout
+sur une fiche qui joint deux sources. Reste :
 
-- l'étape 4 du plan, le format du magasin et un lecteur commun
-- l'étape 5, l'essai sur une branche de card-api
-- la décision de Lou.
+- l'étape 5 du plan, l'essai sur une branche de card-api
+- la décision de Lou
 
 ## 2. FYRE Hydro
 
 Plan : `dev/plans/2026-12-04_fyre.md`. Données lues, réécrites, codes
-résolus, calcul mesuré. Reste la relecture des correspondances douteuses,
-une mesure sur une machine de la taille de la VM, et le prototype du
-résumé d'ensemble.
+résolus, unité établie contre les observations, calcul mesuré. Reste la
+relecture des correspondances douteuses, une mesure sur une machine de la
+taille de la VM, et le prototype du résumé d'ensemble.
 
 ## 3. SIM2 agrégé sur les bassins
 
-Plan : `dev/plans/2026-12-04_safran-bv.md`. Poids, agrégation et contrôle
-faits, card tourne sur les séries. Reste une mesure sur la VM, le
-manifeste, et le lieu de ce producteur.
+Plan : `dev/plans/2026-12-04_safran-bv.md`. Poids, agrégation, contrôle et
+manifeste faits, card tourne sur les séries. Reste une mesure sur la VM et
+le lieu de ce producteur.
 
 ## 4. Ce qui attend un autre projet
 
@@ -44,19 +44,24 @@ manifeste, et le lieu de ce producteur.
 Ce que le lab n'a pas pu trancher avec confiance. La liste vit ici
 jusqu'aux réponses, qui partent dans `dev/decisions.md`.
 
-1. Les 23 correspondances FYRE dont la surface s'écarte de plus de 10 %,
-   et les 25 codes inconnus (`tables/fyre_codes.csv`). La table
-   d'Explore2 (UTKWR5) donne par exemple `O3471010` pour `O347000101`,
-   134 contre 2 677 km² : erreur de la table, renumérotation, ou autre
-   chose ?
-2. 661 bassins selon le dépôt FYRE, 662 codes dans le fichier.
-3. La charge constante de 1,0 sur la VM depuis 31 jours, qui ne vient pas
-   de card-api.
-4. Où vivrait le producteur de SIM2 agrégé : un dépôt de la famille
+1. **L'unité de FYRE.** Le fichier déclare `q` en mm/jour, les valeurs
+   sont des m³/s à 1 % près des observations Hub'Eau
+   (`dev/plans/2026-12-04_fyre.md`, section 5). Le signaler aux auteurs
+   (A. Devers, J.-P. Vidal), directement ou par un message à rédiger ?
+2. **Les correspondances FYRE douteuses** : 23 surfaces qui s'écartent de
+   plus de 10 % et 25 codes inconnus (`tables/fyre_codes.csv`). La table
+   d'Explore2 (UTKWR5, co-signée par Lou) donne par exemple
+   `O3471010` pour `O347000101`, 134 contre 2 677 km² : erreur de la
+   table, renumérotation, ou autre chose ?
+3. **La charge de 1,0 sur la VM.** `top -bn1 | head -15` et
+   `ps -eo stat,comm | grep '^D'` diraient si un processus calcule ou si
+   des processus attendent le disque.
+4. **Où vivrait le producteur de SIM2 agrégé** : un dépôt de la famille
    `get-data-*`, safran-fairy lui-même, ou un dépôt de producteurs ?
-5. Les unités dans le magasin : celles de card (le producteur convertit)
-   ou celles de la source (card-api convertit) ?
-6. L'API : un paramètre `source` sur les routes existantes, ou des
+5. **Les unités dans le magasin** : celles de card (le producteur
+   convertit, ce que fait le prototype) ou celles de la source (card-api
+   convertit) ?
+6. **L'API** : un paramètre `source` sur les routes existantes, ou des
    routes par source ?
 
 ## 6. Les questions aux chercheurs de référence
@@ -66,7 +71,8 @@ les yeux.
 
 1. Le calcul membre par membre puis le résumé (médiane, 5-95 %, part des
    membres d'accord sur une tendance) : est-ce le bon usage des 25
-   membres de FYRE Hydro ?
+   membres de FYRE Hydro, sachant que l'assimilation les tire tous vers
+   les mêmes observations ?
 2. **Une tendance sur FYRE Hydro a-t-elle un sens sur 1871-2012 ?** La
    réanalyse assimile les débits observés là où ils existent. Si
    l'assimilation commence avec les observations de chaque station, la

@@ -16,8 +16,10 @@ est vide). Lu le 2026-12-04.
 > reconstructions through an offline Ensemble Square Root Filter -- a
 > modified Ensemble Kalman Filter."
 
-Le fichier compte 662 codes. Il cite la thèse d'A. Devers (Université
-Grenoble Alpes, 2019).
+Le fichier compte 662 codes, dont un sans aucune valeur (`H4033010`), et
+déclare `q` en mm/jour alors que ses valeurs sont des m³/s
+(`dev/plans/2026-12-04_fyre.md`, sections 1 et 5). Il cite la thèse d'A.
+Devers (Université Grenoble Alpes, 2019).
 
 **Contours des entités hydrologiques de simulation**, doi:10.57745/ZZH1YY.
 Strohmenger, L. et al., producteur Explore2. Licence Etalab 2.0. Lu le
@@ -71,7 +73,9 @@ de métadonnées le 2026-12-04, pas le texte intégral. Retenu :
   déposées sous doi:10.57745/938OJU
 - deux sources d'incertitude, le forçage climatique (les 25 membres) et
   l'erreur de mesure des débits
-- FYRE Hydro assimile les observations dans HydREM.
+- que FYRE Hydro assimile les observations dans HydREM ne vient pas de
+  l'article mais d'une recherche en ligne (résumé d'une présentation de
+  2019) : à confirmer.
 
 **À lire en entier** avant de critiquer le choix des membres.
 

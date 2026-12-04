@@ -32,11 +32,13 @@ Tout passe par le `Makefile` : `make` liste les cibles.
 make venv          # .python_env, avec card et stase depuis les dossiers voisins
 make fetch         # FYRE Hydro et les données Explore2 (environ 3,8 Go)
 make fetch-sim2    # quatre variables SIM2 depuis safran-fairy (environ 1 Go)
-make fyre          # FYRE réécrit par station, puis ses codes, puis les mesures
-make sim2          # poids des mailles, puis moyennes sur les 3 911 bassins
+make fyre          # FYRE réécrit par station, ses codes, son unité, les mesures
+make sim2          # poids des mailles, moyennes sur les 3 911 bassins, contrôle
+make store         # le magasin commun des deux sources (store/)
+make demo          # une station lue dans les deux sources, QA et QR_ratio
 ```
 
-Les données vont dans `data/`, que git ignore. Les scripts n'utilisent que
+Les données vont dans `data/` et `store/`, que git ignore. Les scripts n'utilisent que
 des sources publiques : Recherche Data Gouv, le stockage public de
 safran-fairy, l'API de Hub'Eau.
 

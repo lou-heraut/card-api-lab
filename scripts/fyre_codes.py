@@ -12,7 +12,7 @@ Writes tables/fyre_codes.csv, one row per FYRE catchment:
                   hubeau_ambiguous the site has several stations: not chosen
                   unknown          neither source knows the code
 - candidates    the stations of an ambiguous site, `|`-separated
-- area_fyre     the catchment area in FYRE (km2), the one the mm/day use
+- area_fyre     the catchment area in FYRE (km2), variable `area`
 - area_other    the area of the matched entity (Explore2 `surface_km2`, or
                 Hub'Eau `surface_bv`), for a sanity check
 - area_ratio    area_other / area_fyre

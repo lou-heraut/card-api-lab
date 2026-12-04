@@ -7,9 +7,13 @@ Prints, for N stations drawn with a fixed seed:
 1. exactness: the Parquet rewrite equals the published NetCDF, value by
    value, NaN positions included;
 2. the time to read one station (25 members) from each layout;
-3. the time to turn it into card's input (long format, m3/s);
+3. the time to turn it into card's input (long format);
 4. the time card takes on one station and its 25 members, per card, and
-   the trend on top.
+   the trend on top: ONE run each, after a warm-up call, so a rough
+   figure, not a median.
+
+Missing values are counted, not assumed absent: FYRE lacks 2012-12-30 and
+31 everywhere, and one station is empty.
 
 Step 4 passes the member as the series identifier, one station at a time:
 that is the single-identifier form stase extraction supports today. Several
@@ -17,8 +21,9 @@ stations at once need two identifier columns (station, member), which stase
 extraction does not unite yet (message to stase of 2026-12-04): not
 worked around here.
 
-Timings are wall-clock medians on a warm page cache. They rank the
-layouts; they do not predict a cold read on the VM.
+Timings of steps 2 and 3 are wall-clock medians of three runs on a warm
+page cache. They rank the layouts; they do not predict a cold read on the
+VM.
 """
 
 import argparse
@@ -40,14 +45,11 @@ SRC = ROOT / "data" / "raw" / "fyre-hydro" / "FYRE_Hydro_V1.nc"
 OUT = ROOT / "data" / "fyre-hydro" / "v1"
 
 
-def to_card_input(table: pd.DataFrame, area_km2: float) -> pd.DataFrame:
-    """Wide mm/day -> long m3/s, the member as series identifier.
-
-    Q [m3/s] = q [mm/day] * area [km2] * 1e3 / 86400, with the catchment area
-    the file itself gives: the one the model's mm/day refer to.
-    """
+def to_card_input(table: pd.DataFrame) -> pd.DataFrame:
+    """Wide -> long, the member as series identifier. `q` is taken as m3/s,
+    against the file's units attribute (scripts/check_fyre_units.py)."""
     long = table.melt(id_vars="date", var_name="member", value_name="Q")
-    long["Q"] = long["Q"].astype("float64") * area_km2 / 86.4
+    long["Q"] = long["Q"].astype("float64")
     long["date"] = pd.to_datetime(long["date"])
     return long[["member", "date", "Q"]]
 
@@ -75,19 +77,20 @@ def main(n: int, cards: list[str]) -> None:
         b, t2 = chrono(lambda: pq.read_table(OUT / "stations" / f"{code}.parquet").to_pandas())
         vals = b.drop(columns="date").to_numpy()
         ecarts += int(not np.array_equal(a, vals, equal_nan=True))
-        nan_frac.append(float(np.isnan(a).mean()))
-        _, t3 = chrono(lambda: to_card_input(b, float(meta.area[j])))
+        nan_frac.append(int(np.isnan(a).all(axis=1).sum()))
+        _, t3 = chrono(lambda: to_card_input(b))
         nc_t.append(t1); pq_t.append(t2); conv_t.append(t3)
     print(f"1. exactitude : {n - ecarts}/{n} stations identiques au NetCDF, NaN compris")
-    print(f"   part de valeurs manquantes : médiane {statistics.median(nan_frac):.4f}, max {max(nan_frac):.4f}")
+    print(f"   jours manquants par station : médiane {statistics.median(nan_frac)}, max {max(nan_frac)}")
     print(f"2. lecture d'une station (25 membres) : NetCDF {statistics.median(nc_t)*1e3:.0f} ms, "
           f"Parquet {statistics.median(pq_t)*1e3:.0f} ms")
     print(f"3. passage au format de card (long, m3/s) : {statistics.median(conv_t)*1e3:.0f} ms")
 
     j = idx[0]
     table = pq.read_table(OUT / "stations" / f"{meta.code[j]}.parquet").to_pandas()
-    data = to_card_input(table, float(meta.area[j]))
-    print(f"4. card sur {meta.code[j]}, 25 membres, 1871-2012 :")
+    data = to_card_input(table)
+    card.extract(data, cards=["QA"], verbose=False)          # warm-up
+    print(f"4. card sur {meta.code[j]}, 25 membres, 1871-2012, une mesure :")
     for c in cards:
         res, t = chrono(lambda: card.extract(data, cards=[c], verbose=False), repeat=1)
         out = res["data"] if not isinstance(res["data"], dict) else res["data"][c]

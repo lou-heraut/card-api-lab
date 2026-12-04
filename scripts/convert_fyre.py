@@ -11,9 +11,10 @@ reads, and never again.
 Output, in data/fyre-hydro/v1/:
 
 - stations/<code>.parquet: one row per day, columns `date` and `m01`..`m25`,
-  the values exactly as published (float32, mm/day). Nothing is converted
-  here: the change to m3/s belongs to the reader, so that this file stays a
-  transposition of the source, checkable against it value by value.
+  the values exactly as published (float32), checkable against the source
+  value by value. The file labels `q` in mm/day, but the values behave as
+  m3/s against Hub'Eau's observations (scripts/check_fyre_units.py,
+  dev/plans/2026-12-04_fyre.md, section 5).
 - stations.parquet: one row per station, the station variables of the file
   (code, x, y, z, area), names kept.
 

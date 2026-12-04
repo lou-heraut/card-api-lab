@@ -40,18 +40,27 @@ côte, et une station s'y lit en 19 ms contre 13 ms en Parquet
   non), et des fichiers indépendants, lus sans le verrou global de HDF5
 - la place : 2,73 Go au lieu de 3,7.
 
-Le fichier garde les valeurs exactes de la source (float32, mm/jour),
-vérifiées égales au NetCDF, NaN compris. Ce repère tombe si le calcul à
+Le fichier garde les valeurs exactes de la source (float32), vérifiées
+égales au NetCDF, NaN compris. Ce repère tombe si le calcul à
 la demande se révèle inutile (tout précalculé) : le service ne lirait
 alors plus que des séries.
 
-## Les mm/jour de FYRE deviennent des m³/s avec la surface de FYRE (2026-12-04)
+## Le `q` de FYRE se lit en m³/s, contre l'attribut du fichier (2026-12-04)
 
-Q = q × surface / 86,4. La surface est celle du fichier FYRE (`area`),
-parce que ses mm/jour s'y rapportent. Celle de Hub'Eau ou d'Explore2 peut
-différer, parfois beaucoup (`tables/fyre_codes.csv`, colonne
-`area_ratio`). La prendre ferait changer les débits sans que la source ait
-changé.
+Le fichier déclare des mm/jour. Comparé au débit observé par Hub'Eau sur
+28 stations de 64 à 3 580 km², `q` lu tel quel vaut 0,992 fois
+l'observation en médiane (de 0,945 à 1,036 sur 90 % des stations), alors
+que lu en mm/jour et converti, l'écart grandit avec la surface jusqu'à un
+facteur 28 (`dev/plans/2026-12-04_fyre.md`, section 5,
+`scripts/check_fyre_units.py`). Le lab lit donc des m³/s, et le dit dans le
+manifeste de la source.
+
+Une première version convertissait d'après l'attribut. C'est un calcul
+croisé (QR_ratio, débit de FYRE sur pluie de SIM2) qui a donné un
+coefficient d'écoulement de 2,4 et l'a fait voir. Leçon tenue pour la
+suite : **une unité déclarée se vérifie contre une observation** avant de
+servir. Ce repère tombe si les auteurs disent autre chose, ou si une
+version 2 corrige l'attribut.
 
 ## Un ensemble se calcule membre par membre, puis se résume (2026-12-04, choix d'essai)
 
@@ -64,10 +73,11 @@ chaque fiche se calcule sur chaque membre, et l'ensemble se résume
   d'ensemble est plus lisse que chacun des membres : elle sous-estime les
   extrêmes et la variabilité d'une année à l'autre, ce que mesurent
   justement les fiches d'étiage et de crue.
-- **Les membres portent l'incertitude.** Dans FYRE, ils représentent
-  l'incertitude du forçage climatique (les 25 membres de FYRE Climate) et
-  celle des mesures de débit (Devers et al., HESS, 2024). Les fondre avant
-  le calcul ferait disparaître ce que l'ensemble a coûté à produire.
+- **Les membres portent l'incertitude.** Dans les reconstructions dont
+  part FYRE, ils représentent l'incertitude du forçage climatique (les 25
+  membres de FYRE Climate), celle des mesures de débit et, pour HydREM,
+  l'erreur du modèle (Devers et al., HESS, 2024). Les fondre avant le
+  calcul ferait disparaître ce que l'ensemble a coûté à produire.
 - **C'est la pratique d'Explore2.** Les indicateurs y sont publiés par
   chaîne de simulation (la collection Explore2 sur Recherche Data Gouv).
   MEANDRE résume après coup : pour un narratif, la médiane, date par date,
@@ -76,9 +86,18 @@ chaque fiche se calcule sur chaque membre, et l'ensemble se résume
 
 Le résumé proposé, à discuter : la médiane des membres, l'intervalle de
 5 à 95 % entre membres, et pour une tendance, la part des membres dont la
-tendance est significative dans chaque sens. Ce repère tombe si les
-chercheurs consultés préfèrent un autre résumé, ou une sélection de
-membres.
+tendance est significative dans chaque sens.
+
+**Une limite propre à une réanalyse**, relevée à la relecture : après
+l'assimilation, les membres sont tous tirés vers les mêmes observations.
+Leur dispersion se resserre là et quand des observations existent, et
+reste large ailleurs. La part des membres d'accord sur une tendance n'est
+donc pas une probabilité, et une dispersion étroite n'est pas une
+certitude sur le débit, seulement le signe que l'observation l'a fixé.
+
+Ce repère tombe si les chercheurs consultés préfèrent un autre résumé,
+une sélection de membres, ou une autre source pour les tendances (la
+reconstruction HydREM, sans assimilation, `ROADMAP.md`).
 
 ## SIM2 agrégé : moyenne pondérée par la surface, sur la partie couverte (2026-12-04, choix d'essai)
 
@@ -111,6 +130,6 @@ n'est pas tranché : choisir serait un arbitrage hydrologique, la règle
 même de card-api pour les sites ambigus (`hubeau.SiteAmbigu`).
 
 La surface sert de contrôle, pas encore de règle : 23 correspondances sur
-617 s'écartent de plus de 10 %, et certaines désignent sans doute un autre
+594 s'écartent de plus de 10 %, et certaines désignent sans doute un autre
 bassin. Avant qu'une fiche compare FYRE à Hub'Eau, ces cas doivent être
 relus.

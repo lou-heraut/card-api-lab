@@ -30,12 +30,14 @@ changer peu, et chaque changement doit pouvoir sortir seul.
 - **Calculer, si.** Une station FYRE (3 550 années de série) coûte de
   0,8 s (QA) à 10,7 s (dtLF), autant qu'environ 65 stations Hub'Eau.
 - **La VM est petite.** 2 cœurs Xeon Gold 6230R, 5,8 Go de mémoire dont
-  4,4 disponibles, une charge constante de 1,0 depuis 31 jours (un cœur
-  occupé en permanence, par un processus qui n'est pas card-api : le
-  conteneur est à 0,14 %). 86 Go libres sur `/var`, 3,6 Go sur `/opt`.
-  Relevé par Lou le 2026-12-04.
-- **SAFRAN agrégé** : voir `2026-12-04_safran-bv.md` (poids calculés une
-  fois en 97 s, agrégation de tous les bassins en cours de mesure).
+  4,4 disponibles, 86 Go libres sur `/var`, 3,6 Go sur `/opt`. La charge
+  moyenne vaut 1,0, et le conteneur de card-api est à 0,14 %. Une charge
+  Linux compte aussi les processus bloqués en attente (état D) : elle ne
+  prouve pas qu'un cœur calcule en permanence. Relevé par Lou le
+  2026-12-04.
+- **SIM2 agrégé est bon marché.** Les poids se calculent une fois (97 s),
+  et toute l'agrégation, 4 variables sur 3 911 bassins, prend 40 s et
+  2,17 Go (`2026-12-04_safran-bv.md`).
 
 ## 3. Trois sortes de données source
 
@@ -126,12 +128,13 @@ Le manifeste porte ce que card-api publie aujourd'hui en dur pour Hub'Eau
 - l'identifiant des séries : `code_station` (Hydro3) quand il est sûr, et
   le code d'origine de la source à côté (`code_site` pour FYRE).
 
-**Unités.** Le magasin livre les unités de card : le producteur convertit
-(FYRE : mm/jour en m³/s, avec la surface de FYRE). card-api n'a ainsi
-rien à savoir des conventions d'une source. Le prix : le fichier n'est
-plus une transposition exacte de la source, il se vérifie contre elle à
-une tolérance près. Aujourd'hui, le Parquet FYRE du lab est encore en
-mm/jour (transposition exacte), le choix reste ouvert.
+**Unités.** Proposition : le magasin livre les unités de card, et le
+producteur convertit quand il le faut. card-api n'a ainsi rien à savoir
+des conventions d'une source. FYRE n'a rien à convertir (son `q` est en
+m³/s malgré son attribut, `2026-12-04_fyre.md`, section 5), SIM2 non plus.
+Le cas se posera avec une source en lame d'eau ou en hauteur. Le
+prototype (`scripts/build_store.py`) suit cette proposition, que Lou n'a
+pas encore tranchée (`ROADMAP.md`).
 
 **Empreinte.** Calculée par le producteur, une fois par fichier, et pour
 une source figée une fois pour toutes. card-api la lit au lieu de la
@@ -171,9 +174,9 @@ file, les quotas, les représentations, `versions()`.
 
 Pour une source figée, tout ce qui se calcule peut l'être une fois, hors
 de la VM, sur une machine plus grosse, puis servi comme un magasin de
-séries. Un précalcul complet de FYRE pour toutes les fiches `Q` est de
-l'ordre de quelques heures sur 22 cœurs (estimation, à mesurer). Deux
-limites :
+séries. Un précalcul complet de FYRE pour les 97 fiches à entrée `Q` est
+de l'ordre de moins d'une heure à 9 heures sur 22 cœurs (estimation,
+`2026-12-04_fyre.md`, section 3, à mesurer). Deux limites :
 
 - 21 fiches `series` sur 99 dépendent de la fenêtre entière (docstring de
   `pipeline.cle_serie`). Un précalcul sur 1871-2012 ne sert pas une
@@ -189,7 +192,7 @@ la mesure le réclame.
 
 ## 8. Les ressources de la VM
 
-Avec 2 cœurs, dont un déjà occupé, une demande FYRE de dix stations sur
+Avec 2 cœurs, et une charge de 1,0 encore inexpliquée, une demande FYRE de dix stations sur
 QMNA prendrait de l'ordre de 1 min 30 à 3 min (estimation : 9,4 s par station sur le poste, à mesurer sur la VM). Elle partirait en file,
 ce que le service sait faire, mais elle occuperait le seul cœur libre.
 
@@ -198,8 +201,9 @@ ce que le service sait faire, mais elle occuperait le seul cœur libre.
 - **Si FYRE est précalculé**, la VM actuelle suffit pour le servir.
 - **L'agrégation SIM2** est un traitement planifié, hors heures, dont le
   coût est mesuré dans `2026-12-04_safran-bv.md`.
-- **La charge constante de 1,0** est à expliquer avant tout : elle prend
-  la moitié de la machine.
+- **La charge moyenne de 1,0** est à expliquer avant de dimensionner :
+  un cœur qui calcule en permanence, ou des processus en attente
+  d'entrées-sorties, ce n'est pas le même besoin.
 
 Paralléliser ne sert qu'avec des cœurs. Sur 2 cœurs, le sémaphore de
 calcul actuel est la bonne réponse.
@@ -208,9 +212,12 @@ calcul actuel est la bonne réponse.
 
 1. [x] Lire card-api et relever son couplage à Hub'Eau (l'état des lieux).
 2. [x] Prototyper la lecture de FYRE, mesurer, construire ses codes.
-3. [ ] Prototyper SIM2 agrégé, mesurer (en cours).
-4. [ ] Écrire le format du magasin pour les deux, et un lecteur commun
-       dans le lab qui rend ce que `pipeline.chroniques` attend.
+3. [x] Prototyper SIM2 agrégé, mesurer.
+4. [x] Écrire le format du magasin pour les deux (`scripts/build_store.py`)
+       et un lecteur commun qui rend ce que `pipeline.chroniques` attend
+       (`scripts/store.py`), éprouvés de bout en bout par
+       `scripts/demo_store.py` : QA par membre sur FYRE, et QR_ratio, qui
+       joint le débit de FYRE et la pluie de SIM2 agrégé.
 5. [ ] Essayer, sur une branche de card-api, la notion de source et le
        paramètre `source`, avec le lecteur du lab. Mesurer ce qui change
        (lignes, tests) pour juger l'hypothèse "le cœur change peu".

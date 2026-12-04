@@ -1,6 +1,6 @@
 PY := .python_env/bin/python
 
-.PHONY: help venv fetch fetch-sim2 fyre fyre-convert fyre-codes fyre-measure sim2 sim2-weights sim2-aggregate
+.PHONY: help venv fetch fetch-sim2 fyre fyre-convert fyre-codes fyre-units fyre-measure sim2 sim2-weights sim2-aggregate sim2-measure store demo
 
 help:            ## liste des cibles
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -16,7 +16,7 @@ fetch:           ## télécharge FYRE Hydro et les données Explore2, sommes vé
 fetch-sim2:      ## télécharge T, PRELIQ, PRENEI et ETP de SIM2 (safran-fairy)
 	python3 scripts/fetch_sim2.py T PRELIQ PRENEI ETP
 
-fyre: fyre-convert fyre-codes fyre-measure   ## FYRE : réécriture, codes, mesures
+fyre: fyre-convert fyre-codes fyre-units fyre-measure   ## FYRE : réécriture, codes, unité, mesures
 
 fyre-convert:    ## réécrit FYRE, un Parquet par station
 	$(PY) -I scripts/convert_fyre.py
@@ -24,13 +24,26 @@ fyre-convert:    ## réécrit FYRE, un Parquet par station
 fyre-codes:      ## résout les codes FYRE en Hydro3 (tables/fyre_codes.csv)
 	$(PY) -I scripts/fyre_codes.py
 
-fyre-measure:    ## mesure exactitude, lecture et calcul sur FYRE
+fyre-units:      ## compare le q de FYRE aux débits observés (Hub'Eau)
+	$(PY) -I scripts/check_fyre_units.py
+
+fyre-measure:    ## mesure rangement, exactitude, lecture et calcul sur FYRE
+	$(PY) -I scripts/measure_fyre_layout.py
 	$(PY) -I scripts/measure_fyre.py
 
-sim2: sim2-weights sim2-aggregate   ## SIM2 agrégé : poids, puis moyennes
+sim2: sim2-weights sim2-aggregate sim2-measure   ## SIM2 agrégé : poids, moyennes, contrôle
 
 sim2-weights:    ## poids des mailles SAFRAN dans chaque bassin Explore2
 	$(PY) -I scripts/sim2_weights.py
 
 sim2-aggregate:  ## moyennes journalières sur les 3 911 bassins
 	$(PY) -I scripts/sim2_aggregate.py
+
+sim2-measure:    ## contrôle indépendant et temps de card sur SIM2 agrégé
+	$(PY) -I scripts/measure_sim2.py
+
+store:           ## écrit le magasin des deux sources (store/)
+	$(PY) -I scripts/build_store.py
+
+demo:            ## lit le magasin de bout en bout : QA par membre, QR_ratio
+	$(PY) -I scripts/demo_store.py
