@@ -74,11 +74,13 @@ les yeux.
    membres de FYRE Hydro, sachant que l'assimilation les tire tous vers
    les mêmes observations ?
 2. **Une tendance sur FYRE Hydro a-t-elle un sens sur 1871-2012 ?** La
-   réanalyse assimile les débits observés là où ils existent. Si
-   l'assimilation commence avec les observations de chaque station, la
-   série change de nature à cette date, et une tendance pourrait refléter
-   l'arrivée des mesures plutôt que le climat. HydREM, la reconstruction
-   sans assimilation, conviendrait-elle mieux aux tendances ?
+   réanalyse assimile les débits observés là où ils existent, et la
+   dispersion des membres est plus que divisée par deux autour de la
+   première observation d'une station (24 stations,
+   `dev/plans/2026-12-04_fyre.md`, section 6). La série change donc de
+   nature à cette date, et une tendance pourrait refléter l'arrivée des
+   mesures plutôt que le climat. HydREM, la reconstruction sans
+   assimilation, conviendrait-elle mieux aux tendances ?
 3. Les mailles SAFRAN pondérées par la surface sur les contours
    d'Explore2 : est-ce ainsi que GRSD et SMASH recevaient leurs forçages ?
 4. Les fenêtres de cumul de SIM2 (pluie de 06 à 06 UTC, température de 00

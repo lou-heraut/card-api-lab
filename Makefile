@@ -1,6 +1,6 @@
 PY := .python_env/bin/python
 
-.PHONY: help venv fetch fetch-sim2 fyre fyre-convert fyre-codes fyre-units fyre-measure sim2 sim2-weights sim2-aggregate sim2-measure store demo
+.PHONY: help venv fetch fetch-sim2 fyre fyre-convert fyre-codes fyre-units fyre-measure fyre-spread sim2 sim2-weights sim2-aggregate sim2-measure store demo
 
 help:            ## liste des cibles
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -30,6 +30,9 @@ fyre-units:      ## compare le q de FYRE aux débits observés (Hub'Eau)
 fyre-measure:    ## mesure rangement, exactitude, lecture et calcul sur FYRE
 	$(PY) -I scripts/measure_fyre_layout.py
 	$(PY) -I scripts/measure_fyre.py
+
+fyre-spread:     ## dispersion des membres et premier résumé d'ensemble
+	$(PY) -I scripts/fyre_spread.py
 
 sim2: sim2-weights sim2-aggregate sim2-measure   ## SIM2 agrégé : poids, moyennes, contrôle
 
