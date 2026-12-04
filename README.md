@@ -21,6 +21,7 @@ dev/plans/2026-12-04_safran-bv.md       SIM2 agrégé : la méthode, les mesures
 dev/audits/2026-12-04_card-api-coupling.md   ce que card-api suppose de Hub'Eau
 dev/decisions.md                        les choix du lab, avec leur raison
 dev/references.md                       les sources lues
+dev/fyre-questions.md                   brouillon de courrier aux auteurs de FYRE
 tables/fyre_codes.csv                   les codes FYRE résolus en Hydro3
 ```
 

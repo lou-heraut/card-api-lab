@@ -46,8 +46,9 @@ jusqu'aux réponses, qui partent dans `dev/decisions.md`.
 
 1. **L'unité de FYRE.** Le fichier déclare `q` en mm/jour, les valeurs
    sont des m³/s à 1 % près des observations Hub'Eau
-   (`dev/plans/2026-12-04_fyre.md`, section 5). Le signaler aux auteurs
-   (A. Devers, J.-P. Vidal), directement ou par un message à rédiger ?
+   (`dev/plans/2026-12-04_fyre.md`, section 5). Un brouillon de courrier
+   aux auteurs (A. Devers, J.-P. Vidal) réunit cette question et quatre
+   autres : `dev/fyre-questions.md`. À relire et envoyer, ou non.
 2. **Les correspondances FYRE douteuses** : 23 surfaces qui s'écartent de
    plus de 10 % et 25 codes inconnus (`tables/fyre_codes.csv`). La table
    d'Explore2 (UTKWR5, co-signée par Lou) donne par exemple
