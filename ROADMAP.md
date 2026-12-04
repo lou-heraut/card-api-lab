@@ -14,11 +14,11 @@ ressources tant qu'il n'a rien de mûr à proposer.
 Plan : `dev/plans/2026-12-04_architecture.md`. Fait le 2026-12-04 :
 l'état des lieux du couplage de card-api à Hub'Eau, les deux prototypes
 mesurés, une forme proposée (des producteurs à part, un magasin commun,
-une notion de source dans card-api), et ce magasin éprouvé de bout en bout
-sur une fiche qui joint deux sources. Reste :
-
-- l'étape 5 du plan, l'essai sur une branche de card-api
-- la décision de Lou
+une notion de source dans card-api), ce magasin éprouvé de bout en bout
+sur une fiche qui joint deux sources, et un essai dans card-api sur une
+branche locale, `lab/sources` : environ 140 lignes changées dans le cœur,
+tous les tests existants verts, SIM2 agrégé servi (plan, section 6 bis).
+Reste la décision de Lou, puis ce que l'essai ne fait pas encore.
 
 ## 2. FYRE Hydro
 

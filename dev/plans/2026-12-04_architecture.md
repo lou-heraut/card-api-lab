@@ -170,6 +170,58 @@ contrat de la 1.0.0 : le défaut reste Hub'Eau.
 Ce qui ne change pas : la chaîne écrite une fois, les deux portes, la
 file, les quotas, les représentations, `versions()`.
 
+## 6 bis. Ce que l'essai a montré (2026-12-04)
+
+Branche locale `lab/sources` de card-api, commit `729d044`, dans l'arbre de
+travail `wt/card-api` du lab. **Ni poussée ni fusionnée** : elle attend la
+décision de Lou.
+
+**Ce qu'elle fait.** Les points 1, 2 et 4 de la section 6 : un module
+`sources.py` (une source dit son nom, sa sorte, ses variables, ses droits,
+et sait lire une station), un paramètre `source` (`hubeau` par défaut) sur
+`/v1/extract`, `/v1/trend` et le dépôt de job, une route `/v1/sources`, et
+des fiches acceptées selon les variables de la source. Les sources du
+magasin sont trouvées par `CARD_API_STORE`, sans que le service connaisse
+leur nom.
+
+**Ce qu'elle a coûté.**
+
+| fichier                   | lignes                                   |
+|---------------------------|------------------------------------------|
+| `pipeline.py`, `main.py`  | ~140 lignes changées, commentaires compris |
+| `sources.py`, nouveau     | 202, dont la moitié de docstrings        |
+| `tests/test_sources.py`   | 155, 10 tests                            |
+| `cache.py`, `pool.py`, `jobs.py`, `hubeau.py` | aucune              |
+
+Les 212 tests existants passent sans changement (2 min), les 10 nouveaux
+aussi, et ils échouent sur `main` (le paramètre y est refusé). Le linter
+passe. Branchée sur le magasin du lab, la branche sert SIM2 agrégé :
+`/v1/extract?source=sim2-bv` sur 2 stations et 3 fiches en 2,6 s, une
+tendance de TA à Altkirch, un CSV dont l'en-tête dit la source et sa
+licence. FYRE est refusé en disant pourquoi.
+
+**L'hypothèse de Lou tient** : le cœur change peu, et rien de ce qui fait
+Hub'Eau (son cache, sa fraîcheur, son pool, son référentiel) ne bouge.
+
+**Une simplification**, qui corrige l'état des lieux (points 2 et 3) :
+les sources du magasin n'ont pas besoin du cache de chroniques, puisque
+leur donnée est déjà sur le disque. Et la clé du second étage n'a pas à
+changer : elle contient l'empreinte de la donnée, dont le préfixe sépare
+déjà les sources (`v2:` pour Hub'Eau, `sha256:` pour le magasin). Deux
+sources aux données identiques partageraient une série, ce qui est juste,
+puisque le résultat serait le même.
+
+**Ce qu'elle ne fait pas encore :**
+
+- les sources d'ensemble (après stase) et le résumé des membres
+- plusieurs sources dans une même demande (fiches `Q, R`, `Q_obs, Q_sim`)
+- `stations_meta` et `/v1/chronicles` sur une source du magasin
+- le coût compté en années de série pour la bascule en file
+- la documentation (README, descriptions), le CHANGELOG, et la version
+  mineure qu'un paramètre et une route nouvelles demandent
+- l'en-tête CSV dit "données lues le" pour la date de production d'une
+  source du magasin, à reformuler
+
 ## 7. Calculer à la demande ou à l'avance
 
 Pour une source figée, tout ce qui se calcule peut l'être une fois, hors
@@ -218,9 +270,8 @@ calcul actuel est la bonne réponse.
        (`scripts/store.py`), éprouvés de bout en bout par
        `scripts/demo_store.py` : QA par membre sur FYRE, et QR_ratio, qui
        joint le débit de FYRE et la pluie de SIM2 agrégé.
-5. [ ] Essayer, sur une branche de card-api, la notion de source et le
-       paramètre `source`, avec le lecteur du lab. Mesurer ce qui change
-       (lignes, tests) pour juger l'hypothèse "le cœur change peu".
+5. [x] Essayer, sur une branche de card-api, la notion de source et le
+       paramètre `source`, avec le lecteur du lab (section 6 bis).
 6. [ ] Faire relire les choix scientifiques (`dev/decisions.md`) par des
        chercheurs de référence.
 7. [ ] Décider avec Lou ce qui entre dans card-api, et dans quel ordre.
