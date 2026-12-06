@@ -319,8 +319,9 @@ Tout le reste peut avancer en parallèle, chacun dans son projet.
        ODM2 (`dev/references.md`).
 2. [x] Mesurer le format long sur FYRE et SIM2.
 3. [x] Discuter cette lecture avec Lou (2026-12-06, section 6).
-4. [ ] Le pont par le thésaurus, porté par card : à valider avec Lou.
-5. [ ] Les messages à card (identifiants stables, UCUM, les deux écarts
+4. [x] Le pont par le thésaurus, porté par card : validé par Lou le
+       2026-12-06.
+5. [x] Les messages à card (identifiants stables, UCUM, les deux écarts
        CF, les entrées liées par concept sur un format long) et à stase
        (le format long en entrée).
 6. [ ] Prototyper un module au profil long, lu par le lab tel que card

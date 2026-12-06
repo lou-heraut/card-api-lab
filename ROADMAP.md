@@ -56,6 +56,13 @@ hydrométriques, une correspondance du même genre.
 - **stase** : réunir plusieurs colonnes d'identifiant à l'extraction
   (`stase/dev/messages/2026-12-04_card-api-lab.md`). Les séries d'ensemble
   en dépendent pour être calculées plusieurs stations à la fois.
+- **card** : des identifiants stables pour son thésaurus, des unités
+  UCUM, et la liaison des données aux entrées par concept, sur un format
+  long (`card/dev/messages/2026-12-06_card-api-lab.md`). Les identifiants
+  bloquent les modules au profil long.
+- **stase** : accepter un format long dont les rôles sont déclarés
+  (`stase/dev/messages/2026-12-06_card-api-lab.md`). Pas bloquant, card
+  peut remettre en colonnes.
 - **safran-fairy** : un dossier au nom littéral
   `{00_data-download,...}` sur la VM, laissé par `make install-prod`
   (`safran-fairy/dev/messages/2026-12-06_card-api-lab.md`).
