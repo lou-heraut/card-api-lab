@@ -3,7 +3,7 @@
 > fichier renvoie. Ce qui est fait en sort. Le lab n'a pas de versions :
 > son produit, ce sont les choix qu'il prépare pour card-api.
 
-# Feuille de route de card-api-lab (2026-12-04)
+# Feuille de route de card-api-lab (mise à jour 2026-12-06)
 
 Mené en tâche de fond de card-api, qui passe d'abord (Lou, 2026-12-04) :
 le service doit encore se stabiliser, et le lab ne lui prend ni temps ni
@@ -23,52 +23,70 @@ Reste la décision de Lou, puis ce que l'essai ne fait pas encore.
 ## 2. FYRE Hydro
 
 Plan : `dev/plans/2026-12-04_fyre.md`. Données lues, réécrites, codes
-résolus, unité établie contre les observations, calcul mesuré. Reste la
-relecture des correspondances douteuses, une mesure sur une machine de la
-taille de la VM, et le prototype du résumé d'ensemble.
+résolus, unité établie contre les observations, calcul mesuré, premier
+résumé d'ensemble prototypé sur une station. Reste une mesure sur une
+machine de la taille de la VM, et la généralisation du résumé une fois sa
+forme relue (section 7). Les correspondances douteuses passent dans la
+table générale (section 4).
 
 ## 3. SIM2 agrégé sur les bassins
 
 Plan : `dev/plans/2026-12-04_safran-bv.md`. Poids, agrégation, contrôle et
 manifeste faits, card tourne sur les séries. Reste une mesure sur la VM et
-le lieu de ce producteur.
+le lieu de ce producteur (section 6).
 
-## 4. Ce qui attend un autre projet
+## 4. Une table de correspondance des codes, justifiée
+
+Décidé avec Lou le 2026-12-06 : une table unique des codes Hydro2 vers
+Hydro3, détachée de FYRE, réutilisable par tout card-api. Chaque
+rapprochement porte sa confiance et, en mots, ce qui le justifie ou ce
+qui fait douter. Elle part de la table d'Explore2 (doi:10.57745/UTKWR5),
+une base de travail plutôt qu'une référence, et la recoupe avec le
+référentiel de Hub'Eau (site, station, surface, coordonnées, nom). FYRE
+s'y joint ensuite, avec ses 23 écarts de surface et ses 25 codes inconnus
+(`tables/fyre_codes.csv`). Lou la relira avec d'autres experts.
+
+À mener dans une session à part, qui ouvre son plan daté
+(`dev/plans/AAAA-MM-JJ_hydro-codes.md`). Pour plus tard,
+`get-data-hubeau-onde` rattache déjà ses stations aux sites
+hydrométriques, une correspondance du même genre.
+
+## 5. Ce qui attend un autre projet
 
 - **stase** : réunir plusieurs colonnes d'identifiant à l'extraction
   (`stase/dev/messages/2026-12-04_card-api-lab.md`). Les séries d'ensemble
   en dépendent pour être calculées plusieurs stations à la fois.
+- **safran-fairy** : un dossier au nom littéral
+  `{00_data-download,...}` sur la VM, laissé par `make install-prod`
+  (`safran-fairy/dev/messages/2026-12-06_card-api-lab.md`).
 
-## 5. Les questions à Lou
+## 6. Les questions à Lou
 
 Ce que le lab n'a pas pu trancher avec confiance. La liste vit ici
 jusqu'aux réponses, qui partent dans `dev/decisions.md`.
 
-1. **L'unité de FYRE.** Le fichier déclare `q` en mm/jour, les valeurs
-   sont des m³/s à 1 % près des observations Hub'Eau
-   (`dev/plans/2026-12-04_fyre.md`, section 5). Un brouillon de courrier
-   aux auteurs (A. Devers, J.-P. Vidal) réunit cette question et quatre
-   autres : `dev/fyre-questions.md`. À relire et envoyer, ou non.
-2. **Les correspondances FYRE douteuses** : 23 surfaces qui s'écartent de
-   plus de 10 % et 25 codes inconnus (`tables/fyre_codes.csv`). La table
-   d'Explore2 (UTKWR5, co-signée par Lou) donne par exemple
-   `O3471010` pour `O347000101`, 134 contre 2 677 km² : erreur de la
-   table, renumérotation, ou autre chose ?
-3. **La charge de 1,0 sur la VM.** `top -bn1 | head -15` et
-   `ps -eo stat,comm | grep '^D'` diraient si un processus calcule ou si
-   des processus attendent le disque.
-4. **Où vivrait le producteur de SIM2 agrégé** : un dépôt de la famille
-   `get-data-*`, safran-fairy lui-même, ou un dépôt de producteurs ?
-5. **Les unités dans le magasin** : celles de card (le producteur
-   convertit, ce que fait le prototype) ou celles de la source (card-api
-   convertit) ?
-6. **L'API** : un paramètre `source` sur les routes existantes, ou des
-   routes par source ?
+1. **L'architecture cible**, à fixer avec Lou avant la table de
+   correspondance (2026-12-06). Le cadre posé par Lou : d'abord Hub'Eau
+   (débits), SAFRAN et FYRE, avec une structure commune aux séries
+   temporelles. Des modules `get-data-*` autoportants, qui rendent
+   chacun une donnée FAIR qu'on peut utiliser sans card-api. Les normes
+   de l'OGC et STAC comme guides, tant qu'ils n'alourdissent pas.
+   HydroPortail est un défi à part, pour plus tard. Le lieu du
+   producteur de SIM2 agrégé en découle. Sur la VM, safran-fairy a son
+   code dans `/opt/safran-fairy` et ses données dans
+   `/var/lib/safran-fairy` (relevé par Lou le 2026-12-06), et `/opt`
+   n'a que 3,6 Go libres. Le nom du projet et de ses composants
+   demande une réflexion à part (Lou, 2026-12-06).
+   Le même jour, Lou ne veut pas que les modules publient sous les noms
+   internes de card. Piste : un format long, une colonne `variable`
+   nommée selon un thésaurus public, à comparer avec le modèle
+   d'observation de l'OGC. `datapackage.json` n'est pas un acquis.
 
-## 6. Les questions aux chercheurs de référence
+## 7. Les questions aux chercheurs de référence
 
-À poser, par exemple à Jean-Philippe Vidal, avec `dev/decisions.md` sous
-les yeux.
+Lou propose de les relire ensemble d'abord, puis de poser ce qui reste
+douteux à Jean-Philippe Vidal (2026-12-06). Le brouillon
+`dev/fyre-questions.md` sert de base.
 
 1. Le calcul membre par membre puis le résumé (médiane, 5-95 %, part des
    membres d'accord sur une tendance) : est-ce le bon usage des 25
@@ -88,17 +106,22 @@ les yeux.
    à 00 UTC) : faut-il les réaligner pour les fiches qui croisent `R` et
    `T` ?
 
-## 7. À long terme
+## 8. À long terme
 
 - **Les projections d'Explore2**, par chaîne de simulation : la même
   question d'ensemble que FYRE, à plus grande échelle (des centaines de
   chaînes, plusieurs scénarios).
-- **Les assecs selon la méthode de Tristan Jaouen** (Lou, 2026-12-04). Ce
-  n'est pas une fiche par station mais un modèle régional : chaque jour,
-  la proportion de sites ONDE sans écoulement visible ou en assec, par une
+- **ONDE dans card-api, même simplement** (Lou, 2026-12-06). ONDE note
+  une modalité d'écoulement par station et par campagne
+  (`get-data-hubeau-onde`, README), là où les entrées de card sont des
+  séries journalières (`card/src/card/inputs.yaml`). Il faudrait d'abord
+  des fiches dans card, et un contrat pour des observations ponctuelles.
+- **Les assecs selon la méthode de Tristan Jaouen** (Lou, 2026-12-04), un
+  chantier à part, pas pour maintenant (Lou, 2026-12-06). Ce n'est pas
+  une fiche par station mais un modèle régional : chaque jour, la
+  proportion de sites ONDE sans écoulement visible ou en assec, par une
   régression logistique sur la moyenne régionale des fréquences de
   non-dépassement des débits, calée par région sur ONDE 2012-2019
-  (`dev/references.md`, rapport TRACC). Il demanderait ONDE comme source
-  (le projet voisin `get-data-hubeau-onde` la télécharge déjà), un
-  découpage régional, et un calage. Une piste pour les chercheurs : FYRE
-  Hydro permettrait de reconstituer ces proportions jusqu'en 1871.
+  (`dev/references.md`, rapport TRACC). Il demanderait ONDE comme source,
+  un découpage régional, et un calage. Une piste pour les chercheurs :
+  FYRE Hydro permettrait de reconstituer ces proportions jusqu'en 1871.

@@ -19,8 +19,7 @@ tâche de fond : card-api passe d'abord. Où lire quoi : `README.md`.
 - **Toute mesure a son script** dans `scripts/` et sa date dans le plan qui
   la cite. Une mesure qu'on ne peut pas refaire ne compte pas.
 - **Les données restent dans `data/`**, ignoré par git. Avant de créer un
-  dépôt distant, vérifier ce qui est versionné : `tables/fyre_codes.csv`
-  reprend des codes et des surfaces de FYRE Hydro, sous CC BY-SA 4.0.
+  dépôt distant, vérifier ce qui est versionné.
 
 ## Environnement
 

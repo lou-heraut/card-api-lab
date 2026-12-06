@@ -133,3 +133,52 @@ La surface sert de contrôle, pas encore de règle : 23 correspondances sur
 594 s'écartent de plus de 10 %, et certaines désignent sans doute un autre
 bassin. Avant qu'une fiche compare FYRE à Hub'Eau, ces cas doivent être
 relus.
+
+## FYRE Hydro : la licence affichée n'est pas la bonne (2026-12-06)
+
+Lou gère le dépôt de FYRE Hydro sur Recherche Data Gouv, avec ses
+auteurs principaux, Alexandre Devers et Jean-Philippe Vidal. La licence
+affichée, CC BY-SA 4.0, n'est pas celle voulue pour ces données
+publiques, et ses auteurs n'y feront pas obstacle (Lou, 2026-12-06). Le
+code des relations entre le public et l'administration ne liste
+d'ailleurs, pour les informations publiques, que la Licence Ouverte
+(Etalab 2.0) et l'ODbL, toute autre licence devant être homologuée
+(articles D323-2-1 et D323-2-2, d'après la page des licences de
+data.gouv.fr, lue le 2026-12-06).
+
+Le lab ne traite donc pas le partage à l'identique comme une contrainte.
+Tant que le dépôt affiche CC BY-SA, c'est pourtant ce que lit qui
+réutilise les données, et la correction se fait sur le dépôt lui-même.
+
+## Le magasin livre des données prêtes au calcul (2026-12-06, en partie rouvert)
+
+Retenu par Lou : la donnée que lit card-api est rapide à lire et
+utilisable telle quelle, et la conversion d'unités se fait avant, une
+fois, là où l'on connaît la source. Le manifeste dit ce qui a été
+converti, et depuis quoi.
+
+Les noms de variables sont rouverts le même jour. Que les modules
+publient sous les noms internes de card (`Q`, `R`, `T`) ne convient pas
+à Lou : une donnée FAIR ne doit pas porter les notations d'un procédé de
+calcul. La piste à étudier est un format long, avec une colonne
+`variable` dont les valeurs viennent d'un thésaurus public, et card-api
+qui traduit vers les noms de card (`ROADMAP.md`, section 6).
+
+Ce repère tombe si une source ne peut se convertir qu'au prix d'un choix
+scientifique qu'il faudrait laisser à l'utilisateurice, par exemple la
+surface qui fait passer d'une lame d'eau à un débit.
+
+## L'API choisit la donnée par un paramètre `source` (2026-12-06)
+
+Retenu par Lou : un paramètre `source` sur les routes existantes,
+`hubeau` par défaut, et une route `/v1/sources` qui décrit chaque source.
+Une fois la notion de source entrée dans card-api, ajouter une source ne
+change ni les routes ni la documentation. Des routes par source feraient
+grandir l'API à chaque source, et l'audit de card-api du 2026-10-11
+(section 4) désigne la surface comme ce qui casse. Le paramètre sait
+aussi dire une demande qui joint deux sources. Essayé sur la branche
+`lab/sources` (`dev/plans/2026-12-04_architecture.md`, section 6 bis).
+
+Ce repère tombe pour une donnée qui n'est pas une série, comme les
+campagnes d'ONDE : il lui faudrait peut-être ses routes, mais par sorte
+de donnée, pas par source.

@@ -52,11 +52,10 @@ safran-fairy, l'API de Hub'Eau.
 | Points de simulation Explore2| doi:10.57745/UTKWR5  | Etalab 2.0      |
 | SIM2, par safran-fairy       | Météo-France         | Etalab 2.0      |
 
-FYRE Hydro impose de redistribuer sous la même licence ce qui en dérive :
-une série ou un indicateur calculé sur FYRE qui sortirait d'ici le
-porterait.
+La licence affichée par le dépôt de FYRE Hydro, CC BY-SA 4.0, n'est pas
+celle voulue pour ces données publiques (`dev/decisions.md`).
 
 ## Licence
 
-GPL-3.0-or-later, comme card-api, dont le lab prépare les évolutions. Le
-lab n'a pas encore de dépôt distant ni de fichier `LICENSE` à lui.
+GPL-3.0-or-later (`LICENSE`), comme card-api, dont le lab prépare les
+évolutions.

@@ -34,7 +34,11 @@ changer peu, et chaque changement doit pouvoir sortir seul.
   moyenne vaut 1,0, et le conteneur de card-api est à 0,14 %. Une charge
   Linux compte aussi les processus bloqués en attente (état D) : elle ne
   prouve pas qu'un cœur calcule en permanence. Relevé par Lou le
-  2026-12-04.
+  2026-12-04. Relevé à nouveau le 2026-12-06 (`top -bn1`,
+  `ps -eo stat,comm`) : charge de 0,02, 94 % d'inactivité, aucun
+  processus en attente du disque. La charge de 1,0 était passagère. En
+  revanche, 770 Mo de swap sont occupés : la mémoire a manqué à un
+  moment, sans qu'on sache quand ni pour quoi.
 - **SIM2 agrégé est bon marché.** Les poids se calculent une fois (97 s),
   et toute l'agrégation, 4 variables sur 3 911 bassins, prend 40 s et
   2,17 Go (`2026-12-04_safran-bv.md`).
@@ -133,8 +137,8 @@ producteur convertit quand il le faut. card-api n'a ainsi rien à savoir
 des conventions d'une source. FYRE n'a rien à convertir (son `q` est en
 m³/s malgré son attribut, `2026-12-04_fyre.md`, section 5), SIM2 non plus.
 Le cas se posera avec une source en lame d'eau ou en hauteur. Le
-prototype (`scripts/build_store.py`) suit cette proposition, que Lou n'a
-pas encore tranchée (`ROADMAP.md`).
+prototype (`scripts/build_store.py`) suit cette proposition, retenue par
+Lou le 2026-12-06 (`dev/decisions.md`).
 
 **Empreinte.** Calculée par le producteur, une fois par fichier, et pour
 une source figée une fois pour toutes. card-api la lit au lieu de la
@@ -149,7 +153,8 @@ contrat de la 1.0.0 : le défaut reste Hub'Eau.
 1. **Une notion de source**, au-dessus des familles du cache : nom,
    droits, variables, sorte, référentiel. `SOURCE` et `rights()`
    deviennent des propriétés de la source.
-2. **Un paramètre de requête `source`**, `hubeau` par défaut, et une route
+2. **Un paramètre de requête `source`** (retenu par Lou le 2026-12-06,
+   `dev/decisions.md`), `hubeau` par défaut, et une route
    `/v1/sources` qui décrit chaque source depuis son manifeste. Ce n'est
    pas une représentation (la règle "une représentation, une URL" ne
    s'applique pas) : c'est le choix de la donnée, comme `stations`.
@@ -244,18 +249,19 @@ la mesure le réclame.
 
 ## 8. Les ressources de la VM
 
-Avec 2 cœurs, et une charge de 1,0 encore inexpliquée, une demande FYRE de dix stations sur
+Avec 2 cœurs, une demande FYRE de dix stations sur
 QMNA prendrait de l'ordre de 1 min 30 à 3 min (estimation : 9,4 s par station sur le poste, à mesurer sur la VM). Elle partirait en file,
-ce que le service sait faire, mais elle occuperait le seul cœur libre.
+ce que le service sait faire, mais elle occuperait un des deux cœurs.
 
 - **Si FYRE est servi à la demande**, 4 cœurs et 8 Go seraient le
   minimum raisonnable, à confirmer par une mesure sur la VM.
 - **Si FYRE est précalculé**, la VM actuelle suffit pour le servir.
 - **L'agrégation SIM2** est un traitement planifié, hors heures, dont le
   coût est mesuré dans `2026-12-04_safran-bv.md`.
-- **La charge moyenne de 1,0** est à expliquer avant de dimensionner :
-  un cœur qui calcule en permanence, ou des processus en attente
-  d'entrées-sorties, ce n'est pas le même besoin.
+- **La charge de 1,0 du 2026-12-04 était passagère** (section 2) : les
+  deux cœurs sont libres hors des calculs. Le swap occupé dit en revanche
+  que la mémoire a manqué un jour. À garder en tête pour l'agrégation
+  SIM2 (2,17 Go au plus) et pour FYRE à la demande.
 
 Paralléliser ne sert qu'avec des cœurs. Sur 2 cœurs, le sémaphore de
 calcul actuel est la bonne réponse.

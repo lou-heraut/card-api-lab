@@ -2,6 +2,10 @@
 > auteurs de FYRE Hydro (Alexandre Devers, Jean-Philippe Vidal), à
 > relire, couper ou compléter par Lou. Les faits viennent de
 > `dev/plans/2026-12-04_fyre.md`, qui cite chaque script.
+> Depuis le 2026-12-06, il sert de base à une relecture avec Lou, avant
+> un échange avec Jean-Philippe Vidal (`ROADMAP.md`, section 7). La
+> licence (point 5) se règle sur le dépôt, que Lou gère
+> (`dev/decisions.md`).
 
 Objet : FYRE Hydro, quelques questions avant de le servir par card-api
 
