@@ -18,7 +18,11 @@ une notion de source dans card-api), ce magasin éprouvé de bout en bout
 sur une fiche qui joint deux sources, et un essai dans card-api sur une
 branche locale, `lab/sources` : environ 140 lignes changées dans le cœur,
 tous les tests existants verts, SIM2 agrégé servi (plan, section 6 bis).
-Reste la décision de Lou, puis ce que l'essai ne fait pas encore.
+Le 2026-12-06, la forme des données a été reprise avec Lou, et une
+direction prise : des modules autoportants qui publient des observations
+en format long, et card qui fait le pont (`dev/decisions.md`). Le plan
+`dev/plans/2026-12-06_data-model.md` porte ce qui reste ouvert et
+l'ordre des chantiers, qui commence dans card.
 
 ## 2. FYRE Hydro
 
@@ -33,7 +37,7 @@ table générale (section 4).
 
 Plan : `dev/plans/2026-12-04_safran-bv.md`. Poids, agrégation, contrôle et
 manifeste faits, card tourne sur les séries. Reste une mesure sur la VM et
-le lieu de ce producteur (section 6).
+le lieu de ce module (section 6).
 
 ## 4. Une table de correspondance des codes, justifiée
 
@@ -72,24 +76,30 @@ hydrométriques, une correspondance du même genre.
 Ce que le lab n'a pas pu trancher avec confiance. La liste vit ici
 jusqu'aux réponses, qui partent dans `dev/decisions.md`.
 
-1. **L'architecture cible**, à fixer avec Lou avant la table de
-   correspondance (2026-12-06). Plan :
-   `dev/plans/2026-12-06_data-model.md`, la forme des données, de la
-   source au calcul. Le cadre posé par Lou : d'abord Hub'Eau
-   (débits), SAFRAN et FYRE, avec une structure commune aux séries
-   temporelles. Des modules `get-data-*` autoportants, qui rendent
-   chacun une donnée FAIR qu'on peut utiliser sans card-api. Les normes
-   de l'OGC et STAC comme guides, tant qu'ils n'alourdissent pas.
-   HydroPortail est un défi à part, pour plus tard. Le lieu du
-   producteur de SIM2 agrégé en découle. Sur la VM, safran-fairy a son
-   code dans `/opt/safran-fairy` et ses données dans
-   `/var/lib/safran-fairy` (relevé par Lou le 2026-12-06), et `/opt`
-   n'a que 3,6 Go libres. Le nom du projet et de ses composants
-   demande une réflexion à part (Lou, 2026-12-06).
-   Le même jour, Lou ne veut pas que les modules publient sous les noms
-   internes de card. Piste : un format long, une colonne `variable`
-   nommée selon un thésaurus public, à comparer avec le modèle
-   d'observation de l'OGC. `datapackage.json` n'est pas un acquis.
+1. **SIM2 par bassin : un module ou un calcul dérivé ?** Lou décrit les
+   `get-data-*` comme des sources rendues FAIR sans calcul, et les
+   données dérivées comme le travail de programmes comme card. Moyenner
+   SIM2 sur des bassins est un calcul, une procédure au sens de l'ISO
+   19156, mais son résultat sert d'entrée à card. Où vit-il, sous quel
+   nom ? Sur la VM, safran-fairy a son code dans `/opt/safran-fairy` et
+   ses données dans `/var/lib/safran-fairy` (relevé par Lou le
+   2026-12-06), et `/opt` n'a que 3,6 Go libres.
+2. **La place de la table de correspondance** (section 4), une fois
+   construite dans le lab : un jeu publié, une table de card-api, ou
+   autre chose ?
+3. **La base d'URI du thésaurus de card**, dans celui de Theia/OZCAR ou
+   à côté. Elle se tranche dans card (message du 2026-12-06), mais c'est
+   le seul blocage des modules au profil long.
+4. **La version de card-api.** Lou s'est demandé s'il devait rester sous
+   1.0.0, si une API plus large doit un jour l'englober. Le lab pense que
+   non : le contrat 1.0.0 est l'API documentée, pas le format interne
+   (`dev/plans/2026-12-06_data-model.md`, section 5). À trancher dans
+   card-api.
+5. **Le nom du projet et de ses composants** : une réflexion à part,
+   plus tard (Lou, 2026-12-06).
+6. **La branche `lab/sources`** : la pousser sur le dépôt de card-api
+   sans la fusionner, pour la mettre à l'abri, ou la garder en local. Et
+   le dépôt du lab, privé depuis le 2026-12-06 : le rendre public ?
 
 ## 7. Les questions aux chercheurs de référence
 
@@ -117,6 +127,11 @@ douteux à Jean-Philippe Vidal (2026-12-06). Le brouillon
 
 ## 8. À long terme
 
+- **D'abord Hub'Eau, SAFRAN et FYRE** (Lou, 2026-12-06) : une structure
+  propre pour ces trois-là serait déjà un grand pas. HydroPortail
+  (`get-data-hydroportail-debit-instantane`) est un défi à part :
+  l'infra-journalier, que les fiches de card, toutes journalières, ne
+  lisent pas (`card/src/card/inputs.yaml`).
 - **Les projections d'Explore2**, par chaîne de simulation : la même
   question d'ensemble que FYRE, à plus grande échelle (des centaines de
   chaînes, plusieurs scénarios).

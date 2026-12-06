@@ -2,8 +2,9 @@
 > sa raison. On les suit tant qu'ils servent, et leur raison dit quand l'un
 > d'eux ne tient plus. Ceux marqués **choix d'essai** attendent la relecture
 > de chercheurs de référence : ils sont faits pour être critiqués.
-> L'architecture proposée, elle, est dans
-> `dev/plans/2026-12-04_architecture.md`, tant qu'elle n'est pas tranchée.
+> Le raisonnement de l'architecture, et ce qui en reste ouvert, est
+> dans `dev/plans/2026-12-04_architecture.md` et
+> `dev/plans/2026-12-06_data-model.md`.
 
 # Repères de card-api-lab
 
@@ -150,23 +151,46 @@ Le lab ne traite donc pas le partage à l'identique comme une contrainte.
 Tant que le dépôt affiche CC BY-SA, c'est pourtant ce que lit qui
 réutilise les données, et la correction se fait sur le dépôt lui-même.
 
-## Le magasin livre des données prêtes au calcul (2026-12-06, en partie rouvert)
+## La forme des données : des observations en format long, et card fait le pont (2026-12-06)
 
-Retenu par Lou : la donnée que lit card-api est rapide à lire et
-utilisable telle quelle, et la conversion d'unités se fait avant, une
-fois, là où l'on connaît la source. Le manifeste dit ce qui a été
-converti, et depuis quoi.
+Direction validée par Lou au terme d'une discussion qui a rouvert la
+proposition du 2026-12-04. Le détail, ce qui reste ouvert et l'ordre des
+chantiers sont dans `dev/plans/2026-12-06_data-model.md`.
 
-Les noms de variables sont rouverts le même jour. Que les modules
-publient sous les noms internes de card (`Q`, `R`, `T`) ne convient pas
-à Lou : une donnée FAIR ne doit pas porter les notations d'un procédé de
-calcul. La piste à étudier est un format long, avec une colonne
-`variable` dont les valeurs viennent d'un thésaurus public, et card-api
-qui traduit vers les noms de card (`ROADMAP.md`, section 6).
+- **Les modules `get-data-*` sont autoportants.** Chacun rend une source
+  FAIR, sans calcul, et la publie en fichiers Parquet, qui se
+  transmettent et se citent : la donnée reste communicable à des
+  humains sans card ni card-api.
+- **Ils publient des observations en format long**, une ligne par
+  observation : l'entité, le concept, la procédure, la date, la valeur.
+  C'est le modèle de la norme ISO 19156:2023, où un calcul est aussi une
+  procédure : une fiche de card en est une.
+- **Pas de notation interne de card dans une donnée publiée.** La
+  grandeur est nommée par un concept du thésaurus de card, qui se lit
+  seul et s'aligne là où il peut (CF, Theia/OZCAR), les alignements en
+  métadonnées secondaires. `Q`, `R`, `T` restent les notations de card.
+- **Le module convertit les unités** dans celle du concept, une fois, là
+  où l'on connaît la source, et dit ce qu'il a converti.
+- **card fait le pont** : il relie chaque concept à l'entrée d'une fiche,
+  contrôle l'unité, et remet en colonnes pour stase tant que stase ne lit
+  pas le format long. card-api admet une source (manifeste, licence,
+  fraîcheur, profil). stase calcule.
+- **Le thésaurus de card s'arrête à ce que ses fiches prennent et
+  produisent.**
 
-Ce repère tombe si une source ne peut se convertir qu'au prix d'un choix
-scientifique qu'il faudrait laisser à l'utilisateurice, par exemple la
-surface qui fait passer d'une lame d'eau à un débit.
+Les raisons : une donnée FAIR ne doit pas porter les notations d'un
+procédé de calcul, et des noms de variables en colonnes pèsent dans la
+gestion massive de données (Lou). Le format long ne change pas la place
+sur disque et coûte quelques dizaines de millisecondes à la lecture
+(`scripts/measure_long_format.py`, 2026-12-06).
+
+Ce repère tombe si le thésaurus de card ne peut pas recevoir
+d'identifiants stables, si le format long se révèle trop lent sur la VM,
+ou si une conversion d'unité demande un choix scientifique qu'il
+faudrait laisser à l'utilisateurice (la surface qui fait passer d'une
+lame d'eau à un débit). Et la limite du thésaurus de card tombe si
+plusieurs services, pas seulement card, ont besoin d'un vocabulaire
+commun des grandeurs : il aurait alors sa propre place.
 
 ## L'API choisit la donnée par un paramètre `source` (2026-12-06)
 

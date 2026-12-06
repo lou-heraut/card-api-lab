@@ -16,6 +16,7 @@ sortira pour card-api se décidera avec son auteur, version par version.
 ```
 ROADMAP.md                              ce qui reste, et les questions ouvertes
 dev/plans/2026-12-04_architecture.md    la forme proposée, et pourquoi
+dev/plans/2026-12-06_data-model.md      la forme des données, de la source au calcul
 dev/plans/2026-12-04_fyre.md            FYRE Hydro : la donnée, les mesures
 dev/plans/2026-12-04_safran-bv.md       SIM2 agrégé : la méthode, les mesures
 dev/audits/2026-12-04_card-api-coupling.md   ce que card-api suppose de Hub'Eau
@@ -37,6 +38,7 @@ make fyre          # FYRE réécrit par station, ses codes, son unité, les mesu
 make sim2          # poids des mailles, moyennes sur les 3 911 bassins, contrôle
 make store         # le magasin commun des deux sources (store/)
 make demo          # une station lue dans les deux sources, QA et QR_ratio
+make measure-long  # ce que coûterait un format long, sur FYRE et SIM2
 ```
 
 Les données vont dans `data/` et `store/`, que git ignore. Les scripts n'utilisent que

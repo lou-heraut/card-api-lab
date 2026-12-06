@@ -7,6 +7,9 @@
 > `2026-12-04_safran-bv.md`, le relevé du code dans
 > `dev/audits/2026-12-04_card-api-coupling.md`. Rien n'est tranché ici
 > sans Lou : les recommandations sont des propositions à discuter.
+> Repris le 2026-12-06 : la forme des données, le rôle des modules et le
+> pont sont dans `2026-12-06_data-model.md`, qui prime sur les sections
+> 4 et 5, et la direction est dans `dev/decisions.md`.
 
 ## 1. Le but
 

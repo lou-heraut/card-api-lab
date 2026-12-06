@@ -1,6 +1,6 @@
 PY := .python_env/bin/python
 
-.PHONY: help venv fetch fetch-sim2 fyre fyre-convert fyre-codes fyre-units fyre-measure fyre-spread sim2 sim2-weights sim2-aggregate sim2-measure store demo
+.PHONY: help venv fetch fetch-sim2 fyre fyre-convert fyre-codes fyre-units fyre-measure fyre-spread sim2 sim2-weights sim2-aggregate sim2-measure store demo measure-long
 
 help:            ## liste des cibles
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -50,3 +50,6 @@ store:           ## écrit le magasin des deux sources (store/)
 
 demo:            ## lit le magasin de bout en bout : QA par membre, QR_ratio
 	$(PY) -I scripts/demo_store.py
+
+measure-long:    ## coût d'un format long sur FYRE et SIM2 (disque, lecture)
+	$(PY) -I scripts/measure_long_format.py

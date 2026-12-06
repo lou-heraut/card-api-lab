@@ -7,7 +7,25 @@
 > reformatage possible. Ce fichier réunit ce que Lou pressent, ce que
 > disent les normes, une mesure, et une lecture à discuter. Il reprend
 > la section 5 de `2026-12-04_architecture.md` (le magasin), qu'il
-> remplacera une fois tranché. Rien n'est décidé ici sans Lou.
+> remplace. La direction est validée par Lou le 2026-12-06 et écrite
+> dans `dev/decisions.md` ; ce fichier garde le raisonnement, ce qui
+> reste ouvert (section 6) et l'ordre des chantiers (section 7).
+
+## Les mots de ce plan
+
+- **module** : un dépôt `get-data-*` qui rend une source FAIR, sans
+  calcul, et la publie en fichiers. Le lab disait "producteur" avant le
+  2026-12-06, un mot que Lou trouvait trompeur.
+- **profil long** : ce qu'un module publie pour que card-api le lise,
+  une ligne par observation (entité, concept, procédure, date, valeur).
+- **concept** : une grandeur du thésaurus de card, avec son identifiant,
+  ses libellés, son unité et ses alignements.
+- **pont** : la liaison d'un concept à l'entrée d'une fiche. card la
+  fait.
+- **source** : ce que card-api admet et sert, choisi par son paramètre
+  `source` : Hub'Eau, ou un jeu publié par un module.
+- **magasin** : le dossier où card-api trouve les jeux des modules
+  (`CARD_API_STORE`).
 
 ## 1. Ce qui a rouvert la question
 
