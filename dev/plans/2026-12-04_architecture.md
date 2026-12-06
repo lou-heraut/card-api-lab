@@ -183,8 +183,9 @@ file, les quotas, les représentations, `versions()`.
 ## 6 bis. Ce que l'essai a montré (2026-12-04)
 
 Branche locale `lab/sources` de card-api, commit `729d044`, dans l'arbre de
-travail `wt/card-api` du lab. **Ni poussée ni fusionnée** : elle attend la
-décision de Lou.
+travail `wt/card-api` du lab. **Poussée le 2026-12-06** sur le dépôt de
+card-api pour être à l'abri, **pas fusionnée** : elle attend la décision
+de Lou.
 
 **Ce qu'elle fait.** Les points 1, 2 et 4 de la section 6 : un module
 `sources.py` (une source dit son nom, sa sorte, ses variables, ses droits,

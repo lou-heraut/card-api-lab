@@ -36,8 +36,9 @@ table générale (section 4).
 ## 3. SIM2 agrégé sur les bassins
 
 Plan : `dev/plans/2026-12-04_safran-bv.md`. Poids, agrégation, contrôle et
-manifeste faits, card tourne sur les séries. Reste une mesure sur la VM et
-le lieu de ce module (section 6).
+manifeste faits, card tourne sur les séries. Ce sera un module de la
+famille `get-data`, une variante dérivée de SIM2 (Lou, 2026-12-06). Reste
+une mesure sur la VM, son nom et son calendrier.
 
 ## 4. Une table de correspondance des codes, justifiée
 
@@ -48,7 +49,9 @@ qui fait douter. Elle part de la table d'Explore2 (doi:10.57745/UTKWR5),
 une base de travail plutôt qu'une référence, et la recoupe avec le
 référentiel de Hub'Eau (site, station, surface, coordonnées, nom). FYRE
 s'y joint ensuite, avec ses 23 écarts de surface et ses 25 codes inconnus
-(`tables/fyre_codes.csv`). Lou la relira avec d'autres experts.
+(`tables/fyre_codes.csv`). Lou la relira avec d'autres experts. Elle
+deviendra sans doute un jeu de la famille `get-data`, et pourra évoluer
+(Lou, 2026-12-06).
 
 À mener dans une session à part, qui ouvre son plan daté
 (`dev/plans/AAAA-MM-JJ_hydro-codes.md`). Pour plus tard,
@@ -74,32 +77,9 @@ hydrométriques, une correspondance du même genre.
 ## 6. Les questions à Lou
 
 Ce que le lab n'a pas pu trancher avec confiance. La liste vit ici
-jusqu'aux réponses, qui partent dans `dev/decisions.md`.
-
-1. **SIM2 par bassin : un module ou un calcul dérivé ?** Lou décrit les
-   `get-data-*` comme des sources rendues FAIR sans calcul, et les
-   données dérivées comme le travail de programmes comme card. Moyenner
-   SIM2 sur des bassins est un calcul, une procédure au sens de l'ISO
-   19156, mais son résultat sert d'entrée à card. Où vit-il, sous quel
-   nom ? Sur la VM, safran-fairy a son code dans `/opt/safran-fairy` et
-   ses données dans `/var/lib/safran-fairy` (relevé par Lou le
-   2026-12-06), et `/opt` n'a que 3,6 Go libres.
-2. **La place de la table de correspondance** (section 4), une fois
-   construite dans le lab : un jeu publié, une table de card-api, ou
-   autre chose ?
-3. **La base d'URI du thésaurus de card**, dans celui de Theia/OZCAR ou
-   à côté. Elle se tranche dans card (message du 2026-12-06), mais c'est
-   le seul blocage des modules au profil long.
-4. **La version de card-api.** Lou s'est demandé s'il devait rester sous
-   1.0.0, si une API plus large doit un jour l'englober. Le lab pense que
-   non : le contrat 1.0.0 est l'API documentée, pas le format interne
-   (`dev/plans/2026-12-06_data-model.md`, section 5). À trancher dans
-   card-api.
-5. **Le nom du projet et de ses composants** : une réflexion à part,
-   plus tard (Lou, 2026-12-06).
-6. **La branche `lab/sources`** : la pousser sur le dépôt de card-api
-   sans la fusionner, pour la mettre à l'abri, ou la garder en local. Et
-   le dépôt du lab, privé depuis le 2026-12-06 : le rendre public ?
+jusqu'aux réponses, qui partent dans `dev/decisions.md`. Aucune en
+attente au 2026-12-06 : les dernières réponses sont dans
+`dev/decisions.md` (repères du 2026-12-06).
 
 ## 7. Les questions aux chercheurs de référence
 
@@ -127,6 +107,10 @@ douteux à Jean-Philippe Vidal (2026-12-06). Le brouillon
 
 ## 8. À long terme
 
+- **Nommer le projet et ses composants** (Lou, 2026-12-06) : un nom
+  propre pour l'ensemble, qui serve à le présenter, et des noms pour ce
+  qui le compose (card-api, les modules, le thésaurus). Une réflexion à
+  part, plus tard.
 - **D'abord Hub'Eau, SAFRAN et FYRE** (Lou, 2026-12-06) : une structure
   propre pour ces trois-là serait déjà un grand pas. HydroPortail
   (`get-data-hydroportail-debit-instantane`) est un défi à part :

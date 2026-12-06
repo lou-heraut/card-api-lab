@@ -13,8 +13,9 @@
 
 ## Les mots de ce plan
 
-- **module** : un dépôt `get-data-*` qui rend une source FAIR, sans
-  calcul, et la publie en fichiers. Le lab disait "producteur" avant le
+- **module** : un dépôt `get-data-*` qui rend une source FAIR et la
+  publie en fichiers, ou une variante dérivée d'un jeu (SIM2 moyenné sur
+  des bassins), sans calcul d'indicateur. Le lab disait "producteur" avant le
   2026-12-06, un mot que Lou trouvait trompeur.
 - **profil long** : ce qu'un module publie pour que card-api le lise,
   une ligne par observation (entité, concept, procédure, date, valeur).
@@ -240,8 +241,8 @@ corriger d'ici, chaque projet recevrait un message.
 - **card-api.** Son contrat 1.0.0 est l'API documentée (routes, JSON,
   CSV), pas son format interne : changer le format interne ne le rompt
   pas. Une API plus large pourrait un jour l'englober sous une autre
-  adresse ou une `/v2`. Rien n'oblige donc à redescendre sous 1.0.0.
-  C'est l'affaire de card-api, à discuter avec Lou.
+  adresse ou une `/v2`. Rien n'oblige donc à redescendre sous 1.0.0, et
+  Lou en est d'accord (2026-12-06).
 
 ## 6. Les réponses de Lou, et ce qu'elles donnent (2026-12-06)
 
@@ -320,8 +321,11 @@ corriger d'ici, chaque projet recevrait un message.
 ## 7. Ce qui bloque, et dans quel ordre
 
 **Un seul vrai blocage** : des identifiants stables pour le thésaurus de
-card. Un module ne peut pas citer un concept dont l'adresse changera.
-Tout le reste peut avancer en parallèle, chacun dans son projet.
+card. Un module ne peut pas citer un concept dont l'adresse changera. La
+décision est prise (Lou, 2026-12-06) : une base d'adresses propre à
+card, alignée sur Theia/OZCAR sans en dépendre. Reste à la mettre en
+œuvre dans card. Tout le reste peut avancer en parallèle, chacun dans
+son projet.
 
 | ordre | chantier                                               | où               | bloque                       |
 |-------|--------------------------------------------------------|------------------|------------------------------|

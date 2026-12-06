@@ -158,9 +158,10 @@ proposition du 2026-12-04. Le détail, ce qui reste ouvert et l'ordre des
 chantiers sont dans `dev/plans/2026-12-06_data-model.md`.
 
 - **Les modules `get-data-*` sont autoportants.** Chacun rend une source
-  FAIR, sans calcul, et la publie en fichiers Parquet, qui se
-  transmettent et se citent : la donnée reste communicable à des
-  humains sans card ni card-api.
+  FAIR, sans calcul d'indicateur, et la publie en fichiers Parquet, qui
+  se transmettent et se citent : la donnée reste communicable à des
+  humains sans card ni card-api. Un module peut aussi publier une
+  variante dérivée d'un jeu (repère suivant).
 - **Ils publient des observations en format long**, une ligne par
   observation : l'entité, le concept, la procédure, la date, la valeur.
   C'est le modèle de la norme ISO 19156:2023, où un calcul est aussi une
@@ -191,6 +192,30 @@ faudrait laisser à l'utilisateurice (la surface qui fait passer d'une
 lame d'eau à un débit). Et la limite du thésaurus de card tombe si
 plusieurs services, pas seulement card, ont besoin d'un vocabulaire
 commun des grandeurs : il aurait alors sa propre place.
+
+## Une variante d'un jeu est un module, comme la table des codes (2026-12-06)
+
+Tranché par Lou : SIM2 moyenné sur les bassins d'Explore2 sera un module
+de la famille `get-data`, une forme dérivée de SIM2. On reproduit un jeu
+à partir d'une entrée qu'on a rattrapée, et on peut en produire autant
+de variantes que les besoins le demandent (d'autres contours, d'autres
+variables). safran-fairy reste tel quel, sans rien recalculer. La table
+de correspondance des codes Hydro2 vers Hydro3 deviendra sans doute un
+jeu de la famille, elle aussi, et pourra évoluer.
+
+La frontière avec card : un module rend un jeu de données, même dérivé
+(une moyenne spatiale, un changement de forme). card calcule des
+indicateurs par ses fiches. Ce repère tombe si une variante demande un
+calcul qui relève d'une fiche.
+
+## Le thésaurus de card a ses propres adresses (2026-12-06)
+
+Tranché par Lou : le thésaurus de card ne dépend pas de Theia/OZCAR. Il
+a sa propre base d'adresses, et s'aligne sur Theia/OZCAR, CF ou d'autres
+sans en dépendre. C'était la question ouverte de
+`card/dev/plans/2026-08-14_thesaurus.md`, et le seul blocage des modules
+au profil long (`dev/plans/2026-12-06_data-model.md`, section 7). La
+décision revient à card, qui la reçoit par son message du 2026-12-06.
 
 ## L'API choisit la donnée par un paramètre `source` (2026-12-06)
 
