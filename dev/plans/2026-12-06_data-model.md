@@ -225,30 +225,77 @@ corriger d'ici, chaque projet recevrait un message.
   adresse ou une `/v2`. Rien n'oblige donc à redescendre sous 1.0.0.
   C'est l'affaire de card-api, à discuter avec Lou.
 
-## 6. Ce qui reste ouvert
+## 6. Les réponses de Lou, et ce qu'elles donnent (2026-12-06)
 
-1. **Le vocabulaire** : CF, le Sandre, un vocabulaire à nous pour ce
-   qu'aucun ne couvre. Et comment nommer un membre d'ensemble : une
-   procédure, ou autre chose ?
-2. **La description d'un jeu de données** : Data Package, STAC, les
-   attributs CF, ou des métadonnées dans le Parquet lui-même. À comparer
-   sur ce qu'ils apportent.
-3. **Le fichier** : un par entité, ou un jeu entier filtré à la lecture
-   (mesure 4).
-4. **Où vit le pont** (temps 2 de Lou) : une table par source dans
-   card-api, ou des entrées de card déclarées dans un vocabulaire
-   public.
-5. **L'API des données dérivées** : les routes actuelles de card-api, ou
-   une forme proche d'EDR ou de SensorThings, plus tard.
+1. **Le vocabulaire : notre thésaurus interne complet, aligné là où on
+   peut, les alignements en métadonnées secondaires** (Lou). C'est déjà
+   la doctrine de card : "card se lit seul", "Un alignement est additif,
+   jamais porteur" (`card/dev/plans/2026-08-14_self-sufficiency.md`). Et
+   card aligne déjà ses entrées, propriété et objet au sens d'I-ADOPT,
+   sur Theia/OZCAR et sur CF (`card/src/card/alignments.yaml`, section
+   `inputs` : `Q`, `R`, `T`, `ETP`...). Ce qui manque pour que d'autres
+   projets le citent : des identifiants stables (la base d'URI n'est pas
+   publiée, `card/dev/plans/2026-08-14_thesaurus.md`) et des unités
+   lisibles par une machine (UCUM, différé dans `card/ROADMAP.md`).
+   Deux écarts relevés au passage, pour card : `R` est aligné sur
+   `precipitation_amount` (kg m-2) alors que card l'exprime en mm, ce qui
+   correspond à `lwe_thickness_of_precipitation_amount` (m), et `ETP` sur
+   `water_potential_evaporation_amount` alors que la table CF 95 a
+   `water_potential_evapotranspiration_amount`, dont la définition est
+   celle de l'ETP.
+2. **La description d'un jeu : on peut cumuler, et cela dépend des
+   données** (Lou). Proposition : une seule source de métadonnées par
+   jeu, d'où les autres descriptions (STAC, attributs CF, Data Package)
+   sont produites. La règle "une information à un seul endroit" s'y
+   applique.
+3. **Pas de base de données serveur.** TimescaleDB serait un tank (Lou).
+   Un Parquet long se lit déjà avec pyarrow, que card-api emploie, et se
+   filtre à la lecture (mesure 4). DuckDB n'est pas un serveur mais une
+   bibliothèque qui tourne dans le programme qui l'appelle, comme
+   SQLite. Il lit les mêmes fichiers Parquet, et peut venir plus tard,
+   sans migration, si des requêtes à travers les entités le demandent.
+   Un fichier par entité ou par jeu : à mesurer sur la VM.
+4. **Le pont : le thésaurus est le pont** (proposition du lab, à
+   discuter). Si chaque module écrit dans sa colonne `variable`
+   l'identifiant d'un concept du thésaurus, et si card sait déjà quel
+   concept est chacune de ses entrées, le pont n'a plus de code propre à
+   un module. Il devient une étape unique dans card-api :
+   - vérifier le profil long (colonnes, types, dates)
+   - vérifier que chaque concept existe et que son unité est la bonne
+   - relier concept et entrée de card, puis remettre en colonnes tant
+     que card et stase ne lisent pas le format long (28 ms par bassin
+     SIM2, mesure 3).
 
-## 7. Les étapes
+   Ce qui distingue `Q_obs` de `Q_sim` n'est pas la grandeur mais la
+   procédure (observée ou simulée), la troisième colonne du format long.
+   Une demande qui joint deux sources dit quelle source remplit quelle
+   entrée. Un module qui ne sait pas s'exprimer dans le thésaurus se
+   corrige dans le module, pas dans le pont.
+5. **L'API** : celle des données dérivées, card-api, la "méta-API" de
+   card. Les données des modules se diffusent autrement, en fichiers
+   avec un catalogue STAC sur le data lake, comme safran-fairy le fait.
+
+## 7. Ce qui bloque, et dans quel ordre
+
+**Un seul vrai blocage** : des identifiants stables pour le thésaurus.
+Un module ne peut pas citer un concept dont l'adresse changera. Tout le
+reste peut avancer en parallèle, chacun dans son projet.
+
+| ordre | chantier                                         | où                    | bloque               |
+|-------|--------------------------------------------------|-----------------------|----------------------|
+| 1     | identifiants stables et unités UCUM des entrées  | card                  | les modules          |
+| 2     | profil long et description commune des modules   | les `get-data-*`      | le prototype         |
+| 3     | un module FYRE ou SIM2 au profil, lu par le pont | le lab, `lab/sources` | la décision          |
+| 4     | card et stase sur le format long                 | card, stase           | rien, le pont pivote |
+| -     | la table de correspondance des codes             | le lab                | rien, indépendante   |
+
+## 8. Les étapes
 
 1. [x] Lire le modèle d'observation, CF, SensorThings, EDR, I-ADOPT,
        ODM2 (`dev/references.md`).
 2. [x] Mesurer le format long sur FYRE et SIM2.
-3. [ ] Discuter cette lecture avec Lou.
-4. [ ] Comparer les vocabulaires sur nos trois sources (CF, le Sandre).
-5. [ ] Comparer les descriptions de jeux de données.
-6. [ ] Prototyper un module en format long, et card sur ce format.
-7. [ ] Une fois la direction prise : les messages à stase, card et
-       card-api.
+3. [x] Discuter cette lecture avec Lou (2026-12-06, section 6).
+4. [ ] Le pont par le thésaurus : à valider avec Lou.
+5. [ ] Les messages à card (identifiants stables, UCUM, les deux écarts
+       CF, le format long en entrée) et à stase (le format long).
+6. [ ] Prototyper un module au profil long, et le pont dans `lab/sources`.
