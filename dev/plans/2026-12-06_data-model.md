@@ -248,46 +248,70 @@ corriger d'ici, chaque projet recevrait un message.
    jeu, d'où les autres descriptions (STAC, attributs CF, Data Package)
    sont produites. La règle "une information à un seul endroit" s'y
    applique.
-3. **Pas de base de données serveur.** TimescaleDB serait un tank (Lou).
-   Un Parquet long se lit déjà avec pyarrow, que card-api emploie, et se
-   filtre à la lecture (mesure 4). DuckDB n'est pas un serveur mais une
-   bibliothèque qui tourne dans le programme qui l'appelle, comme
-   SQLite. Il lit les mêmes fichiers Parquet, et peut venir plus tard,
-   sans migration, si des requêtes à travers les entités le demandent.
-   Un fichier par entité ou par jeu : à mesurer sur la VM.
-4. **Le pont : le thésaurus est le pont** (proposition du lab, à
-   discuter). Si chaque module écrit dans sa colonne `variable`
-   l'identifiant d'un concept du thésaurus, et si card sait déjà quel
-   concept est chacune de ses entrées, le pont n'a plus de code propre à
-   un module. Il devient une étape unique dans card-api :
-   - vérifier le profil long (colonnes, types, dates)
-   - vérifier que chaque concept existe et que son unité est la bonne
-   - relier concept et entrée de card, puis remettre en colonnes tant
-     que card et stase ne lisent pas le format long (28 ms par bassin
-     SIM2, mesure 3).
+3. **Des fichiers Parquet en sortie de chaque module.** Ce n'est pas un
+   refus de principe d'une base de données (Lou), c'est la crainte d'un
+   tank comme TimescaleDB, et une raison à part entière : un fichier se
+   transmet, s'ouvre et se cite, ce qui rend la sortie d'un module
+   communicable à des humains. Un Parquet long se lit déjà avec pyarrow,
+   que card-api emploie, et se filtre à la lecture (mesure 4). DuckDB
+   n'est pas un serveur mais une bibliothèque qui tourne dans le
+   programme qui l'appelle, comme SQLite. Il lit les mêmes fichiers, et
+   peut venir plus tard sans migration, si des requêtes à travers les
+   entités le demandent. Un fichier par entité ou par jeu : à mesurer
+   sur la VM.
+4. **Le pont : le thésaurus est le pont, et c'est card qui le fait.**
+   Proposition du lab, corrigée le même jour par une question de Lou
+   (card devient-il une boîte trop grande, ou est-il le pont ?). Si
+   chaque module écrit dans sa colonne `variable` l'identifiant d'un
+   concept, et si chaque fiche déclare ses entrées par concept, relier
+   une donnée à une entrée n'a plus de code propre à un module. Cette
+   liaison revient à card, pas à card-api : card traduit déjà une fiche
+   en appels à stase, et connaît ses entrées (`inputs.yaml`,
+   `alignments.yaml`). Aujourd'hui il les apparie par nom de colonne, ou
+   d'office quand une seule colonne numérique répond à une seule entrée
+   (`_check_input_vars`, `card/src/card/extraction.py`, ligne 422). C'est
+   ce qui fait refuser à card-api les fiches dont l'entrée n'est pas `Q`
+   (`card-api/CLAUDE.md`, "Règles propres au service"). Par concept,
+   l'appariement devient exact. card remet en colonnes pour stase tant
+   que stase ne lit pas le format long (28 ms par bassin SIM2, mesure 3).
+
+   Le partage qui en sort :
+   - card-api admet une source : manifeste, licence, fraîcheur, profil
+     long
+   - card lie les données aux entrées d'une fiche, contrôle concept et
+     unité, et appelle stase
+   - stase calcule, sans rien savoir de l'hydrologie.
 
    Ce qui distingue `Q_obs` de `Q_sim` n'est pas la grandeur mais la
-   procédure (observée ou simulée), la troisième colonne du format long.
-   Une demande qui joint deux sources dit quelle source remplit quelle
+   procédure (observée ou simulée), une colonne du format long. Une
+   demande qui joint deux sources dit quelle source remplit quelle
    entrée. Un module qui ne sait pas s'exprimer dans le thésaurus se
-   corrige dans le module, pas dans le pont.
+   corrige dans le module.
+
+   **La limite de card.** Son thésaurus couvre ce que ses fiches
+   prennent et produisent, rien de plus. Une grandeur qu'un module
+   publie et qu'aucune fiche n'emploie (les modalités d'écoulement
+   d'ONDE, les niveaux de restriction de VigiEau) se nomme dans un
+   vocabulaire extérieur ou dans celui du module. Ce repère tombe si
+   plusieurs services, et pas seulement card, ont besoin d'un
+   vocabulaire commun des grandeurs : il aurait alors sa propre place.
 5. **L'API** : celle des données dérivées, card-api, la "méta-API" de
    card. Les données des modules se diffusent autrement, en fichiers
    avec un catalogue STAC sur le data lake, comme safran-fairy le fait.
 
 ## 7. Ce qui bloque, et dans quel ordre
 
-**Un seul vrai blocage** : des identifiants stables pour le thésaurus.
-Un module ne peut pas citer un concept dont l'adresse changera. Tout le
-reste peut avancer en parallèle, chacun dans son projet.
+**Un seul vrai blocage** : des identifiants stables pour le thésaurus de
+card. Un module ne peut pas citer un concept dont l'adresse changera.
+Tout le reste peut avancer en parallèle, chacun dans son projet.
 
-| ordre | chantier                                         | où                    | bloque               |
-|-------|--------------------------------------------------|-----------------------|----------------------|
-| 1     | identifiants stables et unités UCUM des entrées  | card                  | les modules          |
-| 2     | profil long et description commune des modules   | les `get-data-*`      | le prototype         |
-| 3     | un module FYRE ou SIM2 au profil, lu par le pont | le lab, `lab/sources` | la décision          |
-| 4     | card et stase sur le format long                 | card, stase           | rien, le pont pivote |
-| -     | la table de correspondance des codes             | le lab                | rien, indépendante   |
+| ordre | chantier                                               | où               | bloque                       |
+|-------|--------------------------------------------------------|------------------|------------------------------|
+| 1     | identifiants stables, unités UCUM, entrées par concept | card             | les modules                  |
+| 2     | profil long et description commune des modules         | les `get-data-*` | le prototype                 |
+| 3     | un module FYRE ou SIM2 au profil long                  | le lab           | la décision                  |
+| 4     | stase lit le format long                               | stase            | rien, card remet en colonnes |
+| -     | la table de correspondance des codes                   | le lab           | rien, indépendante           |
 
 ## 8. Les étapes
 
@@ -295,7 +319,9 @@ reste peut avancer en parallèle, chacun dans son projet.
        ODM2 (`dev/references.md`).
 2. [x] Mesurer le format long sur FYRE et SIM2.
 3. [x] Discuter cette lecture avec Lou (2026-12-06, section 6).
-4. [ ] Le pont par le thésaurus : à valider avec Lou.
+4. [ ] Le pont par le thésaurus, porté par card : à valider avec Lou.
 5. [ ] Les messages à card (identifiants stables, UCUM, les deux écarts
-       CF, le format long en entrée) et à stase (le format long).
-6. [ ] Prototyper un module au profil long, et le pont dans `lab/sources`.
+       CF, les entrées liées par concept sur un format long) et à stase
+       (le format long en entrée).
+6. [ ] Prototyper un module au profil long, lu par le lab tel que card
+       le lirait, sans refaire card ici.
