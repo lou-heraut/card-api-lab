@@ -66,7 +66,9 @@ Ce que le lab n'a pas pu trancher avec confiance. La liste vit ici
 jusqu'aux réponses, qui partent dans `dev/decisions.md`.
 
 1. **L'architecture cible**, à fixer avec Lou avant la table de
-   correspondance (2026-12-06). Le cadre posé par Lou : d'abord Hub'Eau
+   correspondance (2026-12-06). Plan :
+   `dev/plans/2026-12-06_data-model.md`, la forme des données, de la
+   source au calcul. Le cadre posé par Lou : d'abord Hub'Eau
    (débits), SAFRAN et FYRE, avec une structure commune aux séries
    temporelles. Des modules `get-data-*` autoportants, qui rendent
    chacun une donnée FAIR qu'on peut utiliser sans card-api. Les normes

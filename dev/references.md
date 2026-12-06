@@ -99,6 +99,71 @@ hydrological projections. *Hydrology and Earth System Sciences*, 29(15),
 3629-3671. doi:10.5194/hess-29-3629-2025. Cité par le rapport TRACC pour
 le calage et la validation. Pas encore lu.
 
+## Normes pour la forme des données (lues le 2026-12-06)
+
+Pour `dev/plans/2026-12-06_data-model.md`. "Lu" veut dire que le texte a
+été téléchargé et cherché. "Par recherche" veut dire que seuls les
+résultats d'une recherche en ligne ont été lus.
+
+**ISO 19156:2023 / OGC 20-082r4**, Observations, measurements and
+samples (<https://docs.ogc.org/as/20-082r4/20-082r4.html>). Lu,
+sections 6 à 8. Le même texte à l'ISO et à l'OGC.
+> "An Observation shall be defined as an act carried out by an Observer
+> to determine the value of an ObservableProperty of an object
+> (featureOfInterest) by using an ObservingProcedure; the value is
+> provided as the result."
+> "the terms 'observation', 'interpretation', 'forecast' and
+> 'simulation' do correspond to this definition"
+> "The procedure is a workflow, protocol, plan, algorithm, or
+> computational method specifying how to make an observation."
+
+**W3C et OGC, Semantic Sensor Network Ontology** (SOSA,
+<https://www.w3.org/TR/vocab-ssn/>). Lu pour les propriétés d'une
+observation : `hasFeatureOfInterest`, `observedProperty`,
+`usedProcedure`, `madeBySensor`, `phenomenonTime`, `resultTime`,
+`hasResult`.
+
+**CF Standard Name Table, version 95, 2026-09-16**
+(<https://cfconventions.org/Data/cf-standard-names/current/src/cf-standard-name-table.xml>).
+Lu pour `water_volume_transport_in_river_channel` (m3 s-1),
+`lwe_thickness_of_precipitation_amount` (m), `precipitation_amount`,
+`rainfall_amount`, `snowfall_amount` (kg m-2), `air_temperature` (K),
+`water_potential_evaporation_amount` et
+`water_potential_evapotranspiration_amount` (kg m-2).
+
+**Conventions CF 1.12**
+(<https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.html>).
+Lu, section 3.3 :
+> "a variable with a standard_name attribute must have units which are
+> physically equivalent (not necessarily identical) to the canonical
+> units, possibly modified by an operation specified by the standard
+> name modifier [...] or by the cell_methods attribute"
+
+Les géométries d'échantillonnage discrètes (chapitre 9, `featureType =
+"timeSeries"`, `cf_role = "timeseries_id"`), par recherche.
+
+**OGC SensorThings API** 1.1 (<https://docs.ogc.org/is/18-088/18-088.html>)
+et l'appel à commentaires sur la version 2.0, du 2025-12-19 au
+2026-01-18
+(<https://www.ogc.org/requests/ogc-seeks-public-comment-on-proposed-ogc-sensorthings-api-version-2-0/>).
+Par recherche.
+
+**OGC API, Environmental Data Retrieval** 1.2, document 19-086r9
+(<https://docs.ogc.org/is/19-086r9/19-086r9.html>). Par recherche.
+
+**I-ADOPT**, recommandation de la RDA, version 1.1.0, 2022,
+doi:10.15497/RDA00071 (<https://zenodo.org/records/6520132>). Par
+recherche.
+
+**Horsburgh, J. S. et al. (2016).** Observations Data Model 2: A
+community information model for spatially discrete Earth observations.
+*Environmental Modelling & Software*, 79, 55-74. Par recherche.
+
+**Licences de réutilisation des informations publiques**, data.gouv.fr
+(<https://www.data.gouv.fr/pages/legal/licences>), articles D323-2-1 et
+D323-2-2 du code des relations entre le public et l'administration. Par
+recherche. Le texte en vigueur se vérifie sur Légifrance.
+
 ## Code d'autres projets
 
 - `EXstat/R/process_extraction.R`, lignes 273 à 277 : plusieurs colonnes

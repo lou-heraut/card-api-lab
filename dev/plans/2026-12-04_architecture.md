@@ -106,6 +106,8 @@ mesure, le jour venu.
 
 ## 5. Le magasin : un contrat entre producteur et service
 
+Rouvert le 2026-12-06 : `2026-12-06_data-model.md`.
+
 Proposition, à éprouver par les deux prototypes du lab :
 
 ```
